@@ -1,0 +1,70 @@
+# Testing Chat Bubble Fix
+
+The bug only shows with two players, so in-game testing needs two clients on one server. One person can run both on one
+PC (below).
+
+## Offline tests
+
+```powershell
+.\tests\run-tests.ps1
+```
+
+They cover the text port (colour and icon markup, vanilla's quirks) and the stale-binding logic, with the game API
+stubbed out. They don't prove the game calls behave as expected: that's what the in-game cases are for.
+
+## Two clients on one PC
+
+Follow [`MP-TWO-CLIENTS.md`](https://github.com/Fungusfriend/pz-tools/blob/main/MP-TWO-CLIENTS.md) in
+[pz-tools](https://github.com/Fungusfriend/pz-tools) (shortcuts, server setup). For this mod:
+
+- Deploy with pz-tools' [`Deploy-PzMods.ps1`](https://github.com/Fungusfriend/pz-tools/blob/main/Deploy-PzMods.ps1):
+  `Deploy-PzMods.ps1 chat-bubble-fix -NoSteam`, then restart whatever was running.
+- Server `servertest.ini`: `Mods=ChatBubbleFix` (empty for case 1).
+- **B (`tester2`) is the viewer, A (`admin`) is the speaker.** Put both characters next to each other.
+
+### Why the viewer must be the non-admin
+
+The server sends a player's movement updates to a client only while the player is in that client's loaded area and
+visible to it, except for staff: a client whose role ranks above the sender's (or is admin) gets the sender's reliable
+updates, every 2 s, from anywhere on the map (`PlayerPacket.processServer`, build 42). So remote players never time
+out on an admin's client, and the bug never shows there. On an ordinary player's client, any staff member or player
+who goes out of range or invisible for over 5 s is replaced by a new object, and their bubbles stop.
+
+## In-game cases
+
+Watch B's `C:\Development\PZ-Dev-NoSteam-B\console.txt`. Every repair logs a line, debug mode or not:
+`[ChatBubbleFix] redrawing say bubble from admin: cached player is stale`.
+
+**Time A out on B's client** (A must have spoken near B first, so B's cache holds A's current object), then bring A back:
+- **Invisible** (easiest): A types `/invisible` in chat, waits 10 s, types `/invisible` again. From the server console:
+  `invisibleplayer "admin" -true`, then `-false`.
+- **Teleport**: server console `teleportto "admin" 10000,10000,0`, wait 10 s, then `teleport "admin" "tester2"`.
+- **Lag**: suspend client A's process for 8 s (see `MP-TWO-CLIENTS.md`), then resume it.
+
+| # | Case | Pass |
+|---|---|---|
+| 1 | **Repro without the fix.** `Mods=` empty, server restarted. A says something: B sees the bubble. Time A out, bring A back, A says something: B sees it in chat but **no bubble**. Reconnect B to reset. | [ ] |
+| 2 | **Fix.** `Mods=ChatBubbleFix`, server restarted, both clients rejoined. Same steps as 1: after A comes back, B sees A's bubble, and B's console shows the redraw line. | [ ] |
+| 3 | **No double bubble.** Without a timeout, A speaks several times. B sees one bubble per message and no redraw line. | [ ] |
+| 4 | **Shout.** After a timeout, A shouts (`/shout` or `/s`). B sees the bubble from further away (60 tiles instead of 30). | [ ] |
+| 5 | **Markup matches vanilla.** Before a timeout, A says `*red*hot *axe* *waves*`. Note how B's bubble looks. After a timeout, A says it again. The redrawn bubble looks the same (red text, axe icon, `*waves*` as text). | [ ] |
+| 6 | **Range.** After a timeout, A walks 40 tiles from B and says something. B gets neither the chat line nor a bubble (the server only sends say within 30 tiles). | [ ] |
+| 7 | **Viewer reconnect resets.** After case 2, B disconnects and rejoins. A speaks: one bubble, no redraw line. | [ ] |
+| 8 | **Speaker relogs.** A disconnects and rejoins, then speaks. B sees one bubble. Expected with a redraw line (B's client built a new player for A, the same as a timeout); a bubble without one means vanilla handled this path, also a pass, but note it. | [ ] |
+| 9 | **Speaker dies and respawns.** A speaks after respawning: B sees one bubble, no redraw line (vanilla re-resolves a dead cached player). | [ ] |
+| 10 | **No errors.** Search both clients' `console.txt` for `ChatBubbleFix`, `ERROR` and `tried to call nil`. | [ ] |
+
+## Results
+
+| Build | Date | Pass / fail | Notes |
+|---|---|---|---|
+| 42.22.2 (Steam build 26486631) | 2026-12-07 | 1: pass | Bug reproduced on B (`Mods=` empty). |
+| 42.22.2 (Steam build 26486631) | 2026-12-07 | 2: pass | Invisible 5+ s and teleport away 5+ s: B logged the redraw line and showed the bubble both times. Lag trigger not run. |
+| | | | |
+
+## Known limits
+
+- Bubbles from container icons (`*name*` for a `media/ui/Container_*` texture) stay as text when redrawn. Item icons
+  work.
+- Font choice for non-English text is approximate (vanilla checks the loaded Dialogue font's size).
+- Messages sent with chat output turned off for their tab don't fire `OnAddMessage`, so they can't be repaired.

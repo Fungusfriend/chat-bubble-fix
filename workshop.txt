@@ -1,0 +1,15 @@
+version=1
+title=Chat Bubble Fix
+description=Fixes a multiplayer bug where another player's chat bubbles stop showing above their head. It happens after they teleport, lag out for a few seconds, or leave your area and come back, and lasts until you reconnect.
+description=
+description=Their messages still appear in the chat window; only the bubble goes missing. This mod puts the bubble back, with vanilla's colours, icons and hearing range.
+description=
+description=Client side: each player who wants the fix needs it. Safe to add to or remove from an existing server.
+description=
+description=For modders: ChatBubbleFix.Bubbles.show(usernameOrPlayer, text, opts) draws a bubble on the player object the client has now, so your mod doesn't hit the same bug.
+description=
+description=Build 42.
+description=
+description=License: GPL-3.0-or-later, except Text.lua, which is ported from the game's own code and stays The Indie Stone's.
+tags=Build 42
+visibility=public

@@ -1,0 +1,72 @@
+# Chat Bubble Fix
+
+Project Zomboid (Build 42) client mod. Fixes other players' chat bubbles disappearing in multiplayer after they teleport,
+lag out for a few seconds, or leave your area and come back.
+
+## The bug
+
+`zombie.chat.defaultChats.RangeBasedChat` (say and shout) keeps a static `username -> IsoPlayer` cache for drawing
+bubbles. It refreshes an entry only when the cached player is dead, and clears the cache only when your own chat is set
+up (connecting).
+
+When a remote player sends no update for 5 s (`GameClient.REMOTE_PLAYER_TIMEOUT`), your client removes their
+`IsoPlayer` (`receivePlayerTimeout`) and builds a new one when they're back (`ConnectedPacket`). The cache still points
+to the removed object, so every later bubble goes to a chat element that's never drawn. Messages still show in the chat
+window. Reconnecting clears the cache, which is why relogging "fixes" it.
+
+Second, smaller bug in the same code: if someone's first message arrives before your client has their player, `null` is
+cached and they never get bubbles until you reconnect.
+
+## The fix
+
+Lua can't touch the cache, so `StaleFix.lua` keeps a copy of it, following the same rules. On `OnAddMessage` (which fires
+just before the Java code draws the bubble) it checks whether the cache will point at the player object the client has
+now. If not, it draws the bubble on the live player with vanilla's markup and settings. When the cache is right, it
+does nothing.
+
+## For other mods
+
+```lua
+require "ChatBubbleFix/Bubbles"
+
+-- Draw a bubble on whatever object the client has for this player now.
+ChatBubbleFix.Bubbles.show("username", "*red*Hello", { format = "say" })
+ChatBubbleFix.Bubbles.show(player, "Raw [col=255,0,0]markup", { raw = true, range = 15, r = 1, g = 0.8, b = 0.2 })
+
+-- Vanilla bubble markup, as a string.
+ChatBubbleFix.Text.parseForBubble("*red*hot *axe*")   --> "[col=255,0,0]hot [img=Item_Axe]"
+
+-- Turn off the vanilla repair if your mod draws every bubble itself.
+ChatBubbleFix.enabled = false
+```
+
+Don't keep `IsoPlayer` references for remote players across frames: they go stale for the same reason. Look players up
+by username when you need them (`Bubbles.getLivePlayer`).
+
+## Layout
+
+| File | What it does |
+|---|---|
+| `Core.lua` | Namespace, `enabled` flag, logging (`info` always; `log` only with `-debug`). Each repaired bubble is always logged. |
+| `Text.lua` | Port of `ChatUtility.parseStringForChatBubble` and `RangeBasedChat.selectFont`. |
+| `Bubbles.lua` | Vanilla say/shout bubble settings, live player lookup, `show()`. |
+| `StaleFix.lua` | Copy of the Java cache and the repair. |
+
+## Testing
+
+See [TESTING.md](TESTING.md). Offline tests: `.\tests\run-tests.ps1` (needs LuaJIT).
+
+## License
+
+Copyright (C) 2026 Fungusfriend. Licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later):
+see [LICENSE](LICENSE). A copy ships with the mod in `Contents/mods/ChatBubbleFix/LICENSE`.
+
+### Exception: code ported from the game
+
+`Text.lua` ports Java code from Project Zomboid (`zombie.chat.ChatUtility.parseStringForChatBubble` and
+`RangeBasedChat.selectFont`), which belongs to The Indie Stone. That file is not licensed under the GPL; its header
+says so.
+
+Additional permission under GNU GPL version 3 section 7: If you modify this mod, or any covered work, by combining it
+with `Text.lua` (or a modified version of it), containing parts covered by the terms of Project Zomboid's licence, the
+licensors of this mod grant you additional permission to convey the resulting work.
