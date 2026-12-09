@@ -1,4 +1,4 @@
 name=Chat Bubble Fix
 id=ChatBubbleFix
-description=Fixes other players' chat bubbles disappearing in multiplayer after they teleport, lag out briefly, or leave your area and come back. Client side only.
+description=Fixes other players' chat bubbles disappearing in multiplayer after they teleport, lag out briefly, or leave your area and come back. Client-side code; in multiplayer the server must have it too.
 versionMin=42.0.0
