@@ -14,10 +14,10 @@ stubbed out. They don't prove the game calls behave as expected: that's what the
 
 ## Two clients on one PC
 
-Follow [`MP-TWO-CLIENTS.md`](https://github.com/Fungusfriend/pz-tools/blob/main/MP-TWO-CLIENTS.md) in
+Follow [`MP-TWO-CLIENTS.md`](https://github.com/Fungusfriend/pz-tools/blob/main/docs/MP-TWO-CLIENTS.md) in
 [pz-tools](https://github.com/Fungusfriend/pz-tools) (shortcuts, server setup). For this mod:
 
-- Deploy with pz-tools' [`Deploy-PzMods.ps1`](https://github.com/Fungusfriend/pz-tools/blob/main/Deploy-PzMods.ps1):
+- Deploy with pz-tools' [`Deploy-PzMods.ps1`](https://github.com/Fungusfriend/pz-tools/blob/main/scripts/Deploy-PzMods.ps1):
   `Deploy-PzMods.ps1 chat-bubble-fix -NoSteam`, then restart whatever was running.
 - Server `servertest.ini`: `Mods=ChatBubbleFix` (empty for case 1).
 - **B (`tester2`) is the viewer, A (`admin`) is the speaker.** Put both characters next to each other.
