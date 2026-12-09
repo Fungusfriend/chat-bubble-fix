@@ -1,0 +1,71 @@
+# Decisions
+
+Why Chat Bubble Fix is the way it is: the reason, what was rejected, and who decided. What the mod does is in the
+README. Decisions that apply to every Fungusfriend mod (licensing, layout, testing) are in
+[pz-tools `DECISIONS.md`](https://github.com/Fungusfriend/pz-tools/blob/main/DECISIONS.md).
+
+One entry per decision. Add new entries at the end. When a decision changes, add a new entry and mark the old one
+superseded rather than editing it. "By" is "Fungusfriend" for Fungusfriend's own instructions, "Claude, accepted by
+Fungusfriend" when Claude Code proposed it and Fungusfriend agreed, and "Claude, not explicitly approved" when Claude
+decided and Fungusfriend hasn't confirmed. Entries up to 2026-12-08 were backfilled from a review of the work
+sessions; where the review gave no date, the range of possible dates is shown.
+
+---
+
+### Fix stale say and shout bubbles
+
+- **Date:** 2026-12-07
+- **Decision:** Fix say and shout bubbles that go to a stale remote player.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Small, client-only and separate from the RP chat mod
+
+- **Date:** Not recorded (2026-12-07 to 2026-12-08)
+- **Decision:** The fix is its own small, client-only mod. fungal-rp-chat requires it.
+- **Reason:** Not recorded.
+- **Rejected:** Building the fix into fungal-rp-chat.
+- **By:** Claude, accepted by Fungusfriend
+
+### Redrawn bubbles look like vanilla's
+
+- **Date:** Not recorded (2026-12-07 to 2026-12-08)
+- **Decision:** Bubbles the mod redraws must look exactly like vanilla's, so the mod uses a port of vanilla's bubble
+  text parser (`Text.lua`).
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### The redraw always logs
+
+- **Date:** Not recorded (2026-12-07 to 2026-12-08)
+- **Decision:** Every redraw writes a log line, not only in debug mode.
+- **Reason:** Testers can see it in a player's `console.txt`.
+- **Rejected:** Logging only in debug mode.
+- **By:** Fungusfriend
+
+### Test roles
+
+- **Date:** Not recorded (2026-12-07 to 2026-12-08)
+- **Decision:** In tests, client B is the viewer and a non-admin; client A is the admin who speaks.
+- **Reason:** Admin viewers never hit the bug.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Text.lua is not GPL
+
+- **Date:** 2026-12-08
+- **Decision:** `Text.lua` (the port of `ChatUtility.parseStringForChatBubble`) is (C) The Indie Stone, not GPL, with a
+  GPLv3 section 7 additional permission in its header and the README.
+- **Reason:** It is ported game code. See "Ported game code is not GPL" in pz-tools.
+- **Rejected:** Keeping it under the GPL.
+- **By:** Fungusfriend
+
+### Bubbles.FORMATS stays GPL
+
+- **Date:** 2026-12-08
+- **Decision:** `Bubbles.FORMATS` stays in a GPL file.
+- **Reason:** It holds vanilla default values, which are facts, not code.
+- **Rejected:** Moving it into a non-GPL file.
+- **By:** Claude, not explicitly approved (Fungusfriend didn't object)
