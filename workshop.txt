@@ -1,6 +1,6 @@
 version=1
 title=Chat Bubble Fix
-description=In multiplayer, another player's chat bubbles can stop showing above their head after they teleport, lag out for a few seconds, or leave your area and come back. Their messages still reach the chat window, but the bubbles stay gone until you reconnect. This mod puts the bubbles back.
+description=In multiplayer, another player's chat bubbles can stop showing above their head after they teleport, go invisible or leave your area and come back, or after your own game freezes or lags for a few seconds. Their messages still reach the chat window, but the bubbles stay gone until you reconnect. This mod puts the bubbles back.
 description=
 description=[img]TODO: a chat bubble shown again after the other player came back[/img]
 description=
@@ -25,7 +25,7 @@ description=[*]Doesn't replace any vanilla code: it only draws a bubble when van
 description=[/list]
 description=
 description=[h2]Single player and multiplayer[/h2]
-description=Multiplayer only: the bug needs other players. Only ordinary players see it. The server keeps admins up to date on everyone, so their bubbles never go missing. Tested on a dedicated server with two players: without the mod the bubbles went missing, and with it they came back, both after the other player went invisible and after they teleported away and back. Shouts, reconnecting and lag haven't been tested yet.
+description=Multiplayer only: the bug needs other players. Only ordinary players see it. The server keeps admins up to date on everyone, so their bubbles never go missing. Tested on a dedicated server with two players: without the mod the bubbles went missing, and with it they came back, both after the other player went invisible and after they teleported away and back. Without the mod, a few seconds of lag on your own game also made the bubbles go missing; that case hasn't been tested with the mod yet, and neither have shouts and reconnecting.
 description=
 description=[h2]Known issues and limitations[/h2]
 description=[list]

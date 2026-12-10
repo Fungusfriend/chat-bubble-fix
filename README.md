@@ -1,7 +1,7 @@
 # Chat Bubble Fix
 
 Project Zomboid (Build 42) client mod. Fixes other players' chat bubbles disappearing in multiplayer after they teleport,
-lag out for a few seconds, or leave your area and come back.
+go invisible or leave your area and come back, or after your own game freezes or lags for a few seconds.
 
 ## The bug
 
@@ -9,8 +9,10 @@ lag out for a few seconds, or leave your area and come back.
 bubbles. It refreshes an entry only when the cached player is dead, and clears the cache only when your own chat is set
 up (connecting).
 
-When a remote player sends no update for 5 s (`GameClient.REMOTE_PLAYER_TIMEOUT`), your client removes their
-`IsoPlayer` (`receivePlayerTimeout`) and builds a new one when they're back (`ConnectedPacket`). The cache still points
+When your client gets no update about a remote player for 5 s (`GameClient.REMOTE_PLAYER_TIMEOUT`), it removes their
+`IsoPlayer` (`receivePlayerTimeout`) and builds a new one when they're back (`ConnectedPacket`). That happens when they
+teleport, go invisible or leave your area, or when your own client freezes or lags for over 5 s. Their lag doesn't
+cause it: the server keeps sending a silent player's last state to the players near them. The cache still points
 to the removed object, so every later bubble goes to a chat element that's never drawn. Messages still show in the chat
 window. Reconnecting clears the cache, which is why relogging "fixes" it.
 
