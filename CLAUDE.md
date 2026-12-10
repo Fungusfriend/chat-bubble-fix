@@ -7,6 +7,9 @@
 - Redrawn bubbles must look like vanilla's. `Text.lua` is a port of `ChatUtility.parseStringForChatBubble` and
   `Bubbles.FORMATS` copies `SayChat`/`ShoutChat.getDefaultSettings`. After a game update, diff those Java classes in the
   bytecode dump and update the port.
+- After a game update, also check whether vanilla still loses the bubbles (`StaleFix.lua` header). If vanilla fixed
+  the bug, the fix is retired, not kept. fungal-rp-chat draws its bubbles through `ChatBubbleFix.Bubbles` /
+  `ChatBubbleFix.Text`: it drops that dependency first (Fungusfriend does it then), and this mod is retired after.
 - License: GPL-3.0-or-later, except `Text.lua` (ported game code, The Indie Stone's; see README License). New code
   ported from the game goes in `Text.lua` or another file headed the same way, never in a GPL file.
 
