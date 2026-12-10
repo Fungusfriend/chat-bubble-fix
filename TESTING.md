@@ -39,7 +39,9 @@ Watch B's `C:\Development\PZ-Dev-NoSteam-B\console.txt`. Every repair logs a lin
 - **Invisible** (easiest): A types `/invisible` in chat, waits 10 s, types `/invisible` again. From the server console:
   `invisibleplayer "admin" -true`, then `-false`.
 - **Teleport**: server console `teleportto "admin" 10000,10000,0`, wait 10 s, then `teleport "admin" "tester2"`.
-- **Lag**: suspend client A's process for 8 s (see `MP-TWO-CLIENTS.md`), then resume it.
+- **Lag**: freeze client A for 7 s with pz-tools' `.\scripts\Suspend-PzClient.ps1 A`. Under about 6 s B never times A
+  out; over about 10 s the server drops A's connection (see `MP-TWO-CLIENTS.md`). If A gets disconnected, try
+  `-Seconds 6`.
 
 | # | Case | Pass |
 |---|---|---|
