@@ -27,7 +27,7 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-07
 - **Decision:** Fix say and shout bubbles that go to a stale remote player.
-- **Reason:** Not recorded.
+- **Reason:** The purpose of the mod.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
@@ -35,7 +35,8 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** Not recorded (2026-12-07 to 2026-12-08)
 - **Decision:** The fix is its own small, client-only mod. fungal-rp-chat requires it.
-- **Reason:** Not recorded.
+- **Reason:** The mod can (and is recommended to) be used in conjunction with any RP chat mod, as there are many
+  options. My chat mod requires it because many of its features rely on chat bubbles working.
 - **Rejected:** Building the fix into fungal-rp-chat.
 - **By:** Claude, accepted by Fungusfriend
 
@@ -44,7 +45,7 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** Not recorded (2026-12-07 to 2026-12-08)
 - **Decision:** Bubbles the mod redraws must look exactly like vanilla's, so the mod uses a port of vanilla's bubble
   text parser (`Text.lua`).
-- **Reason:** Not recorded.
+- **Reason:** This is the most unobtrusive way to fix it.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
@@ -85,7 +86,7 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-09
 - **Decision:** If vanilla fixes the stale say and shout bubbles, the fix is retired, not kept.
-- **Reason:** Not recorded.
+- **Reason:** This is basic cleanup. No need for a mod that fixes something that's not broken.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
