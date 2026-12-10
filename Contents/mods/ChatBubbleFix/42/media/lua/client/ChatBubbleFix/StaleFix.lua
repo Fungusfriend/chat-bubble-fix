@@ -7,7 +7,7 @@
 --   A static map caches username -> IsoPlayer the first time someone speaks. The entry is refreshed
 --   only when the cached player is dead, and the map is cleared only by RangeBasedChat.Init()
 --   (when the local player's chat is set up). When a remote player times out on this client
---   (no update for 5 s: teleport, lag spike, walking out of range), GameClient.receivePlayerTimeout
+--   (no update for 5 s: teleport, this client lagging, walking out of range), GameClient.receivePlayerTimeout
 --   removes the object, and the next update builds a new IsoPlayer. The cache keeps the old one, so
 --   every later bubble from that player is added to an object that is never drawn.
 --   Also, if someone's first message arrives before their player exists on this client, null is
