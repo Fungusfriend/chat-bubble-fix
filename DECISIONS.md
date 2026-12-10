@@ -80,3 +80,20 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** It holds vanilla default values, which are facts, not code.
 - **Rejected:** Moving it into a non-GPL file.
 - **By:** Claude, not explicitly approved (Fungusfriend didn't object)
+
+### Retire the fix when vanilla fixes the bug
+
+- **Date:** 2026-12-09
+- **Decision:** If vanilla fixes the stale say and shout bubbles, the fix is retired, not kept.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Fungal RP Chat drops the dependency before the fix is retired
+
+- **Date:** 2026-12-09
+- **Decision:** If and when The Indie Stone fixes the stale bubbles, Fungal RP Chat is updated to stop requiring
+  Chat Bubble Fix, so retiring this mod doesn't break it.
+- **Reason:** Fungal RP Chat draws its bubbles through `ChatBubbleFix.Bubbles` and `ChatBubbleFix.Text`.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
