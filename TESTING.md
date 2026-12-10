@@ -39,9 +39,10 @@ Watch B's `C:\Development\PZ-Dev-NoSteam-B\console.txt`. Every repair logs a lin
 - **Invisible** (easiest): A types `/invisible` in chat, waits 10 s, types `/invisible` again. From the server console:
   `invisibleplayer "admin" -true`, then `-false`.
 - **Teleport**: server console `teleportto "admin" 10000,10000,0`, wait 10 s, then `teleport "admin" "tester2"`.
-- **Lag**: freeze client A for 7 s with pz-tools' `.\scripts\Suspend-PzClient.ps1 A`. Under about 6 s B never times A
-  out; over about 10 s the server drops A's connection (see `MP-TWO-CLIENTS.md`). If A gets disconnected, try
-  `-Seconds 6`.
+- **Lag**: freeze the viewer, client B, for 7 s with pz-tools' `.\scripts\Suspend-PzClient.ps1 B`. When B resumes, A
+  flickers: B timed A out and built a new object. Freezing A doesn't work: the server keeps sending a silent player's
+  last state to players near them, so B never times A out. Under about 6 s nothing times out; over about 10 s the
+  server drops B's connection (see `MP-TWO-CLIENTS.md`). If B gets disconnected, try `-Seconds 6`.
 
 | # | Case | Pass |
 |---|---|---|
@@ -63,6 +64,7 @@ Watch B's `C:\Development\PZ-Dev-NoSteam-B\console.txt`. Every repair logs a lin
 |---|---|---|---|
 | 42.22.2 (Steam build 26486631) | 2026-12-07 | 1: pass | Bug reproduced on B (`Mods=` empty). |
 | 42.22.2 (Steam build 26486631) | 2026-12-07 | 2: pass | Invisible 5+ s and teleport away 5+ s: B logged the redraw line and showed the bubble both times. Lag trigger not run. |
+| 42.22.2 (Steam build 26486631) | 2026-12-09 | 1: pass | Invisible and teleport reproduced again. Lag: freezing B 7 s reproduced it (A flickered on B; A's message in chat, no bubble). Freezing A 7 s didn't: A stayed on B and the bubble showed. |
 | | | | |
 
 ## Known limits
