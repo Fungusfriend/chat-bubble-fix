@@ -48,7 +48,7 @@ Watch B's `C:\Development\PZ-Dev-NoSteam-B\console.txt`. Every repair logs a lin
 | # | Case | Last run |
 |---|---|---|
 | 1 | **Repro without the fix.** `Mods=` empty, server restarted. A says something: B sees the bubble. Time A out, bring A back, A says something: B sees it in chat but **no bubble**. Reconnect B to reset. Repeat with each trigger (invisible, teleport, lag), and note which ones reproduce it. | 2026-12-09 |
-| 2 | **Fix.** `Mods=ChatBubbleFix`, server restarted, both clients rejoined. Same steps as 1: after A comes back, B sees A's bubble, and B's console shows the redraw line. | 2026-12-07 |
+| 2 | **Fix.** `Mods=ChatBubbleFix`, server restarted, both clients rejoined. Same steps as 1: after A comes back, B sees A's bubble, and B's console shows the redraw line. | |
 | 3 | **No double bubble.** Without a timeout, A speaks several times. B sees one bubble per message and no redraw line. | |
 | 4 | **Shout.** After a timeout, A shouts (`/shout` or `/s`). B sees the bubble from further away (60 tiles instead of 30). | |
 | 5 | **Markup matches vanilla.** Before a timeout, A says `*red*hot *axe* *waves*`. Note how B's bubble looks. After a timeout, A says it again. The redrawn bubble looks the same (red text, axe icon, `*waves*` as text). | |
