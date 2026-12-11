@@ -19,7 +19,8 @@ Follow [`MP-TWO-CLIENTS.md`](https://github.com/Fungusfriend/pz-tools/blob/main/
 
 - Deploy with pz-tools' [`Deploy-PzMods.ps1`](https://github.com/Fungusfriend/pz-tools/blob/main/scripts/Deploy-PzMods.ps1):
   `Deploy-PzMods.ps1 chat-bubble-fix -NoSteam`, then restart whatever was running.
-- Server `servertest.ini`: `Mods=ChatBubbleFix` (empty for case 1).
+- Server `servertest.ini`: `Mods=ChatBubbleFix` (empty for case 1). Case 12 also needs
+  `Deploy-PzMods.ps1 fungal-rp-chat -NoSteam` and `Mods=ChatBubbleFix;FungalRPChat`.
 - **B (`tester2`) is the viewer, A (`admin`) is the speaker.** Put both characters next to each other.
 
 ### Why the viewer must be the non-admin
@@ -57,6 +58,7 @@ Watch B's `C:\Development\PZ-Dev-NoSteam-B\console.txt`. Every repair logs a lin
 | 9 | **Speaker dies and respawns.** A speaks after respawning: B sees one bubble, no redraw line (vanilla re-resolves a dead cached player). | [ ] |
 | 10 | **No errors.** Search both clients' `console.txt` for `ChatBubbleFix`, `ERROR` and `tried to call nil`. | [ ] |
 | 11 | **First message before the player exists.** If A's first message after B joins arrives while B's client has no player for A, vanilla caches null and never looks again, so A never gets bubbles on B. Setup: A turns invisible next to B, then B disconnects and rejoins, so B's cache is empty and A isn't sent to B. A says something, turns visible, waits until B can see A, then says something else. **Without the fix** (`Mods=` empty, run with case 1): B sees both chat lines but no bubble for the second. **With the fix** (run with case 2): B sees the second bubble, and the redraw line ends `cached player is null`. If B doesn't get the first chat line at all, the server didn't send it to B: note that, and try A speaking within a second of B joining instead. | [ ] |
+| 12 | **Chat mod that cancels vanilla's bubble.** `Mods=ChatBubbleFix;FungalRPChat` (Fungal RP Chat cancels every vanilla say/shout bubble and draws its own). Time A out, bring A back. A presses the Shout key, then says `/s hi`. B sees one bubble per message, in A's name colour, and B's console has no redraw line. | [ ] |
 
 ## Results
 

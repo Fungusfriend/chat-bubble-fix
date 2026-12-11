@@ -8,8 +8,9 @@ ChatBubbleFix = ChatBubbleFix or {}
 
 ChatBubbleFix.VERSION = "0.1.0"
 
--- Set to false from another mod to turn off the vanilla stale-bubble repair (for example, if that mod
--- shows every overhead bubble itself). The public helpers keep working.
+-- Set to false from another mod to turn off the vanilla stale-bubble repair. The public helpers keep working.
+-- A chat mod that cancels vanilla's bubble (setOverHeadSpeech(false)) and draws its own doesn't need this: the
+-- repair skips cancelled bubbles (StaleFix.lua).
 if ChatBubbleFix.enabled == nil then
     ChatBubbleFix.enabled = true
 end
