@@ -90,11 +90,28 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
-### Fungal RP Chat drops the dependency before the fix is retired
+### ~~Fungal RP Chat drops the dependency before the fix is retired~~
 
+- **Status:** ❌ Superseded 2026-12-11 by
+  [The repair skips bubbles other chat mods cancel](#the-repair-skips-bubbles-other-chat-mods-cancel).
 - **Date:** 2026-12-09
 - **Decision:** If and when The Indie Stone fixes the stale bubbles, Fungal RP Chat is updated to stop requiring
   Chat Bubble Fix, so retiring this mod doesn't break it.
 - **Reason:** Fungal RP Chat draws its bubbles through `ChatBubbleFix.Bubbles` and `ChatBubbleFix.Text`.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
+
+### The repair skips bubbles other chat mods cancel
+
+- **Date:** 2026-12-11
+- **Decision:** The repair runs a tick after `OnAddMessage`, once every handler has run, and skips a message whose
+  overhead speech another mod turned off (`setOverHeadSpeech(false)`). A chat mod that cancels vanilla's bubble and
+  draws its own needs no flag or dependency. Fungal RP Chat no longer requires this mod or turns it off, so the
+  "fungal-rp-chat requires it" part of
+  [Small, client-only and separate from the RP chat mod](#small-client-only-and-separate-from-the-rp-chat-mod) no
+  longer holds; the rest of that entry stands.
+- **Reason:** Keep the mods independent, and keep this mod compatible with other chat mods without them having to
+  turn it off. Fungusfriend may also move it into Reishi Balm, which is simpler with nothing depending on it.
+- **Rejected:** Fungal RP Chat keeping a soft off switch (`ChatBubbleFix.enabled = false`); leaving double bubbles
+  possible when both mods run until a later fix. Both offered by Claude.
+- **By:** Fungusfriend, answering Claude's question

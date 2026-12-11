@@ -2,14 +2,16 @@
 
 ## Scope
 - Fixes vanilla say/shout bubbles going to a stale remote `IsoPlayer` in multiplayer (see `StaleFix.lua` header for the cause).
-- Stays small and client-only. A future roleplay chat mod is a separate repo that requires `ChatBubbleFix` and uses
-  `ChatBubbleFix.Bubbles` / `ChatBubbleFix.Text`; RP features don't go in here.
+- Stays small and client-only, and works alongside any chat mod without that mod having to know about it: a mod
+  that cancels vanilla's bubble (`setOverHeadSpeech(false)`) and draws its own needs no flag, because the repair
+  runs a tick after `OnAddMessage` and skips cancelled bubbles. RP features don't go in here. No Fungusfriend mod
+  requires this one (fungal-rp-chat dropped the dependency; its `BubbleText.lua` is a copy of `Text.lua`).
 - Redrawn bubbles must look like vanilla's. `Text.lua` is a port of `ChatUtility.parseStringForChatBubble` and
   `Bubbles.FORMATS` copies `SayChat`/`ShoutChat.getDefaultSettings`. After a game update, diff those Java classes in the
-  bytecode dump and update the port.
-- After a game update, also check whether vanilla still loses the bubbles (`StaleFix.lua` header). If vanilla fixed
-  the bug, the fix is retired, not kept. fungal-rp-chat draws its bubbles through `ChatBubbleFix.Bubbles` /
-  `ChatBubbleFix.Text`: it drops that dependency first (Fungusfriend does it then), and this mod is retired after.
+  bytecode dump and update the port, and fungal-rp-chat's copy (`BubbleText.lua`, `Bubbles.FORMATS`) with it.
+- After a game update, also check whether vanilla still loses the bubbles (`StaleFix.lua` header), and that
+  `RangeBasedChat.showMessage` still skips a message whose `isOverHeadSpeech()` is false. If vanilla fixed the bug,
+  the fix is retired, not kept.
 - License: GPL-3.0-or-later, except `Text.lua` (ported game code, The Indie Stone's; see README License). New code
   ported from the game goes in `Text.lua` or another file headed the same way, never in a GPL file.
 

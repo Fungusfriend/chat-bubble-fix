@@ -17,6 +17,13 @@
 -- rules. OnAddMessage fires (from ChatBase.showMessage) just before the Java code draws the bubble.
 -- When the copy says Java will draw to a different object than the live one, this draws the bubble on
 -- the live player. When the binding is good, it does nothing, so vanilla bubbles are untouched.
+--
+-- Other chat mods: a mod may cancel vanilla's bubble in its own OnAddMessage handler (setOverHeadSpeech(false))
+-- and draw its own. Java then neither draws nor caches anything for that message. Handlers run in load order, so
+-- this one may run first: it only queues the message, and checks it on the next tick, after every handler has run.
+-- A message cancelled by then is skipped and leaves the copy alone, so such a mod needs no setting or flag.
+-- The live player is looked up on that tick, not at the moment Java drew; the two differ only if the speaker's
+-- object was replaced within that one tick.
 
 require "ChatBubbleFix/Core"
 require "ChatBubbleFix/Bubbles"
@@ -28,9 +35,13 @@ ChatBubbleFix.StaleFix = StaleFix
 
 -- username -> IsoPlayer the Java cache holds, or false where it holds null.
 local bound = {}
+-- Say/shout messages from remote players, waiting for the next tick.
+local pending = {}
 
+-- Java's Init clears its cache, so bubbles queued before it are dropped too.
 function StaleFix.reset()
     bound = {}
+    pending = {}
 end
 
 -- For debugging: what the copy thinks Java holds for a username.
@@ -51,11 +62,19 @@ local function onAddMessage(msg, tabID)
     -- Java draws the local player's own messages on their own chat element, which is never stale.
     if author == nil or author == "" or Bubbles.isLocalUsername(author) then return end
 
+    pending[#pending + 1] = { msg = msg, kind = kind, author = author, range = chat:getRange() }
+end
+
+-- One queued message, once every OnAddMessage handler has run.
+local function check(p)
+    local msg, kind, author = p.msg, p.kind, p.author
+    if not msg:isOverHeadSpeech() then return end   -- cancelled by another mod: Java didn't draw or cache it
+
     local live = Bubbles.getLivePlayer(author)
     local cached = bound[author]
 
     if cached == nil then
-        -- First message since Init: Java caches whatever it finds now, which is this same object.
+        -- First message since Init: Java cached the object it found, the live one.
         bound[author] = live or false
         return
     end
@@ -64,18 +83,28 @@ local function onAddMessage(msg, tabID)
         bound[author] = live or false
         return
     end
-    if cached == live then return end   -- Java will draw on the right object
-    if live == nil then return end      -- nobody to draw on (Java's draw goes nowhere too)
+    if cached == live then return end   -- Java drew on the right object
+    if live == nil then return end      -- nobody to draw on (Java's draw went nowhere too)
 
     -- Always logged (not only in debug mode): it's rare, and shows in a player's console.txt that the fix ran.
     ChatBubbleFix.info("redrawing %s bubble from %s: cached player is %s", kind, author,
         cached and "stale" or "null")
-    Bubbles.show(live, msg:getText(), { format = kind, range = chat:getRange() })
+    Bubbles.show(live, msg:getText(), { format = kind, range = p.range })
+end
+
+local function onTick()
+    if #pending == 0 then return end
+    local queued = pending
+    pending = {}
+    for i = 1, #queued do
+        check(queued[i])
+    end
 end
 
 -- RangeBasedChat.Init() runs in ChatManager.init, which then fires OnChatWindowInit.
 -- (Init also runs from processJoinChatPacket during the same connect, right after.)
 Events.OnChatWindowInit.Add(StaleFix.reset)
 Events.OnAddMessage.Add(onAddMessage)
+Events.OnTick.Add(onTick)
 
 return StaleFix

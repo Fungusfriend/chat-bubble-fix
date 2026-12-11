@@ -24,10 +24,14 @@ cached and they never get bubbles until you reconnect.
 
 ## The fix
 
-Lua can't touch the cache, so `StaleFix.lua` keeps a copy of it, following the same rules. On `OnAddMessage` (which fires
-just before the Java code draws the bubble) it checks whether the cache will point at the player object the client has
-now. If not, it draws the bubble on the live player with vanilla's markup and settings. When the cache is right, it
-does nothing.
+Lua can't touch the cache, so `StaleFix.lua` keeps a copy of it, following the same rules. `OnAddMessage` fires just
+before the Java code draws the bubble; the fix queues the message there and checks it on the next tick, once every
+other `OnAddMessage` handler has run. If the cache pointed at a different object than the one the client has now, it
+draws the bubble on the live player with vanilla's markup and settings. When the cache is right, it does nothing.
+
+Chat mods that cancel vanilla's bubble in their own `OnAddMessage` handler (`message:setOverHeadSpeech(false)`) and
+draw their own need nothing: Java neither draws nor caches a cancelled bubble, and the fix skips it, whichever
+handler runs first.
 
 ## For other mods
 
@@ -41,7 +45,8 @@ ChatBubbleFix.Bubbles.show(player, "Raw [col=255,0,0]markup", { raw = true, rang
 -- Vanilla bubble markup, as a string.
 ChatBubbleFix.Text.parseForBubble("*red*hot *axe*")   --> "[col=255,0,0]hot [img=Item_Axe]"
 
--- Turn off the vanilla repair if your mod draws every bubble itself.
+-- Turn off the vanilla repair. Not needed to stop double bubbles if your mod cancels vanilla's bubble with
+-- message:setOverHeadSpeech(false): the repair skips those.
 ChatBubbleFix.enabled = false
 ```
 
@@ -55,7 +60,7 @@ by username when you need them (`Bubbles.getLivePlayer`).
 | `Core.lua` | Namespace, `enabled` flag, logging (`info` always; `log` only with `-debug`). Each repaired bubble is always logged. |
 | `Text.lua` | Port of `ChatUtility.parseStringForChatBubble` and `RangeBasedChat.selectFont`. |
 | `Bubbles.lua` | Vanilla say/shout bubble settings, live player lookup, `show()`. |
-| `StaleFix.lua` | Copy of the Java cache and the repair. |
+| `StaleFix.lua` | Copy of the Java cache and the repair, a tick after `OnAddMessage`. |
 
 ## Testing
 

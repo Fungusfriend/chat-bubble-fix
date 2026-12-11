@@ -97,16 +97,23 @@ localPlayer = mkPlayer("me")
 players.me = localPlayer
 local bob1 = mkPlayer("bob")
 players.bob = bob1
+-- A message as Java sends it. m.cancel() is what another chat mod's handler does: setOverHeadSpeech(false).
 local function msg(author, text, kind)
+    local overHead = true
     return {
-        isOverHeadSpeech = function() return true end,
+        isOverHeadSpeech = function() return overHead end,
+        cancel = function() overHead = false end,
         getChat = function() return { getType = function() return kind or "say" end,
                                       getRange = function() return kind == "shout" and 60 or 30 end } end,
         getAuthor = function() return author end,
         getText = function() return text end,
     }
 end
-local fire = handlers.OnAddMessage
+-- Java fires OnAddMessage, draws; the repair runs on the next tick.
+local function fire(m, tab)
+    handlers.OnAddMessage(m, tab)
+    handlers.OnTick()
+end
 handlers.OnChatWindowInit()
 
 fire(msg("bob", "first"), 0);              eq("first msg binds, no redraw", #drawn, 0)
@@ -140,6 +147,44 @@ fire(msg("carl", "x"), 0);                 eq("reset rebinds", #drawn, 3)
 ChatBubbleFix.enabled = false
 players.carl = mkPlayer("carl")
 fire(msg("carl", "y"), 0);                 eq("disabled flag", #drawn, 3)
+ChatBubbleFix.enabled = true
+
+-- Another chat mod cancels the bubble -------------------------------------------
+handlers.OnChatWindowInit()
+local before = #drawn
+local dan1 = mkPlayer("dan"); players.dan = dan1
+fire(msg("dan", "bind"), 0)
+local dan2 = mkPlayer("dan"); players.dan = dan2   -- stale now
+local m = msg("dan", "cancelled after")
+handlers.OnAddMessage(m, 0)                         -- this handler runs first
+m.cancel()                                          -- the other mod's handler runs after
+handlers.OnTick()
+eq("cancelled after queueing: no redraw", #drawn, before)
+m = msg("dan", "cancelled before"); m.cancel()
+fire(m, 0);                                eq("cancelled before: no redraw", #drawn, before)
+fire(msg("dan", "not cancelled"), 0);      eq("still repairs uncancelled", #drawn, before + 1)
+-- A cancelled first message doesn't bind (Java cached nothing).
+handlers.OnChatWindowInit()
+before = #drawn
+local eve1 = mkPlayer("eve"); players.eve = eve1
+m = msg("eve", "cancelled first"); handlers.OnAddMessage(m, 0); m.cancel(); handlers.OnTick()
+eq("cancelled first msg doesn't bind", ChatBubbleFix.StaleFix.getBound("eve"), nil)
+players.eve = mkPlayer("eve")
+fire(msg("eve", "first real"), 0);         eq("first real msg binds, no redraw", #drawn, before)
+-- Messages queued before Init are dropped.
+handlers.OnChatWindowInit()
+players.eve = mkPlayer("eve")
+handlers.OnAddMessage(msg("eve", "queued"), 0)
+handlers.OnChatWindowInit()
+handlers.OnTick()
+eq("queued before Init dropped", ChatBubbleFix.StaleFix.getBound("eve"), nil)
+-- Two messages in one tick: the first binds, the second sees the binding.
+local fay = mkPlayer("fay"); players.fay = fay
+handlers.OnAddMessage(msg("fay", "a"), 0)
+handlers.OnAddMessage(msg("fay", "b"), 0)
+handlers.OnTick()
+eq("same tick, no redraw", #drawn, before)
+eq("same tick binds", ChatBubbleFix.StaleFix.getBound("fay") == fay, true)
 
 print(fails == 0 and "ALL PASS" or (fails .. " FAILED"))
 os.exit(fails == 0 and 0 or 1)
