@@ -1,5 +1,8 @@
 # Chat Bubble Fix
 
+> [!CAUTION]
+> Work in progress: this mod has not been fully tested yet. Expect bugs.
+
 Project Zomboid (Build 42) client mod. Fixes other players' chat bubbles disappearing in multiplayer after they teleport,
 go invisible or leave your area and come back, or after your own game freezes or lags for a few seconds.
 
