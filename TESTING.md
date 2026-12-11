@@ -45,20 +45,20 @@ Watch B's `C:\Development\PZ-Dev-NoSteam-B\console.txt`. Every repair logs a lin
   last state to players near them, so B never times A out. Under about 6 s nothing times out; over about 10 s the
   server drops B's connection (see `MP-TWO-CLIENTS.md`). If B gets disconnected, try `-Seconds 6`.
 
-| # | Case | Pass |
+| # | Case | Last run |
 |---|---|---|
-| 1 | **Repro without the fix.** `Mods=` empty, server restarted. A says something: B sees the bubble. Time A out, bring A back, A says something: B sees it in chat but **no bubble**. Reconnect B to reset. Repeat with each trigger (invisible, teleport, lag), and note which ones reproduce it. | [ ] |
-| 2 | **Fix.** `Mods=ChatBubbleFix`, server restarted, both clients rejoined. Same steps as 1: after A comes back, B sees A's bubble, and B's console shows the redraw line. | [ ] |
-| 3 | **No double bubble.** Without a timeout, A speaks several times. B sees one bubble per message and no redraw line. | [ ] |
-| 4 | **Shout.** After a timeout, A shouts (`/shout` or `/s`). B sees the bubble from further away (60 tiles instead of 30). | [ ] |
-| 5 | **Markup matches vanilla.** Before a timeout, A says `*red*hot *axe* *waves*`. Note how B's bubble looks. After a timeout, A says it again. The redrawn bubble looks the same (red text, axe icon, `*waves*` as text). | [ ] |
-| 6 | **Range.** After a timeout, A walks 40 tiles from B and says something. B gets neither the chat line nor a bubble (the server only sends say within 30 tiles). | [ ] |
-| 7 | **Viewer reconnect resets.** After case 2, B disconnects and rejoins. A speaks: one bubble, no redraw line. | [ ] |
-| 8 | **Speaker relogs.** A disconnects and rejoins, then speaks. B sees one bubble. Expected with a redraw line (B's client built a new player for A, the same as a timeout); a bubble without one means vanilla handled this path, also a pass, but note it. | [ ] |
-| 9 | **Speaker dies and respawns.** A speaks after respawning: B sees one bubble, no redraw line (vanilla re-resolves a dead cached player). | [ ] |
-| 10 | **No errors.** Search both clients' `console.txt` for `ChatBubbleFix`, `ERROR` and `tried to call nil`. | [ ] |
-| 11 | **First message before the player exists.** If A's first message after B joins arrives while B's client has no player for A, vanilla caches null and never looks again, so A never gets bubbles on B. Setup: A turns invisible next to B, then B disconnects and rejoins, so B's cache is empty and A isn't sent to B. A says something, turns visible, waits until B can see A, then says something else. **Without the fix** (`Mods=` empty, run with case 1): B sees both chat lines but no bubble for the second. **With the fix** (run with case 2): B sees the second bubble, and the redraw line ends `cached player is null`. If B doesn't get the first chat line at all, the server didn't send it to B: note that, and try A speaking within a second of B joining instead. | [ ] |
-| 12 | **Chat mod that cancels vanilla's bubble.** `Mods=ChatBubbleFix;FungalRPChat` (Fungal RP Chat cancels every vanilla say/shout bubble and draws its own). Time A out, bring A back. A presses the Shout key, then says `/s hi`. B sees one bubble per message, in A's name colour, and B's console has no redraw line. | [ ] |
+| 1 | **Repro without the fix.** `Mods=` empty, server restarted. A says something: B sees the bubble. Time A out, bring A back, A says something: B sees it in chat but **no bubble**. Reconnect B to reset. Repeat with each trigger (invisible, teleport, lag), and note which ones reproduce it. | 2026-12-09 |
+| 2 | **Fix.** `Mods=ChatBubbleFix`, server restarted, both clients rejoined. Same steps as 1: after A comes back, B sees A's bubble, and B's console shows the redraw line. | 2026-12-07 |
+| 3 | **No double bubble.** Without a timeout, A speaks several times. B sees one bubble per message and no redraw line. | |
+| 4 | **Shout.** After a timeout, A shouts (`/shout` or `/s`). B sees the bubble from further away (60 tiles instead of 30). | |
+| 5 | **Markup matches vanilla.** Before a timeout, A says `*red*hot *axe* *waves*`. Note how B's bubble looks. After a timeout, A says it again. The redrawn bubble looks the same (red text, axe icon, `*waves*` as text). | |
+| 6 | **Range.** After a timeout, A walks 40 tiles from B and says something. B gets neither the chat line nor a bubble (the server only sends say within 30 tiles). | |
+| 7 | **Viewer reconnect resets.** After case 2, B disconnects and rejoins. A speaks: one bubble, no redraw line. | |
+| 8 | **Speaker relogs.** A disconnects and rejoins, then speaks. B sees one bubble. Expected with a redraw line (B's client built a new player for A, the same as a timeout); a bubble without one means vanilla handled this path, also a pass, but note it. | |
+| 9 | **Speaker dies and respawns.** A speaks after respawning: B sees one bubble, no redraw line (vanilla re-resolves a dead cached player). | |
+| 10 | **No errors.** Search both clients' `console.txt` for `ChatBubbleFix`, `ERROR` and `tried to call nil`. | |
+| 11 | **First message before the player exists.** If A's first message after B joins arrives while B's client has no player for A, vanilla caches null and never looks again, so A never gets bubbles on B. Setup: A turns invisible next to B, then B disconnects and rejoins, so B's cache is empty and A isn't sent to B. A says something, turns visible, waits until B can see A, then says something else. **Without the fix** (`Mods=` empty, run with case 1): B sees both chat lines but no bubble for the second. **With the fix** (run with case 2): B sees the second bubble, and the redraw line ends `cached player is null`. If B doesn't get the first chat line at all, the server didn't send it to B: note that, and try A speaking within a second of B joining instead. | |
+| 12 | **Chat mod that cancels vanilla's bubble.** `Mods=ChatBubbleFix;FungalRPChat` (Fungal RP Chat cancels every vanilla say/shout bubble and draws its own). Time A out, bring A back. A presses the Shout key, then says `/s hi`. B sees one bubble per message, in A's name colour, and B's console has no redraw line. | |
 
 ## Results
 
