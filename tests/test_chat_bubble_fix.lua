@@ -50,14 +50,31 @@ local function mkPlayer(name)
     p.addLineChatElement = function(self, line, ...)
         drawn[#drawn + 1] = { obj = self, line = line, args = { ... } }
     end
+    p.allowConversation = true
+    p.isAllowConversation = function() return p.allowConversation end
+    p.zombie = false
+    p.isZombie = function() return p.zombie end
+    p.getLastSpokenLine = function() return p.lastSpoken end
     return p
 end
+-- IsoPlayer's Lua method table. The game's Say: ProcessSay stores the line it drew as the last spoken line, for
+-- the "default" tag (Java's own bubble draw isn't modelled: it goes to the cached object, never into `drawn`).
+local sayCalls = {}
+local function gameSay(self, ...)
+    sayCalls[#sayCalls + 1] = { obj = self, n = select("#", ...), args = { ... } }
+    if select("#", ...) == 1 and self.zombie then return end
+    if self.allowConversation then self.lastSpoken = "filtered:" .. tostring((...)) end
+end
+IsoPlayer = { class = "IsoPlayer.class" }
+local playerIndex = { Say = gameSay }
+__classmetatables = { ["IsoPlayer.class"] = { __index = playerIndex } }
 
 -- Load ---------------------------------------------------------------------
 require "ChatBubbleFix/Core"
 require "ChatBubbleFix/Text"
 require "ChatBubbleFix/Bubbles"
 require "ChatBubbleFix/StaleFix"
+require "ChatBubbleFix/SayHook"
 local T = ChatBubbleFix.Text
 
 local fails = 0
@@ -98,13 +115,13 @@ players.me = localPlayer
 local bob1 = mkPlayer("bob")
 players.bob = bob1
 -- A message as Java sends it. m.cancel() is what another chat mod's handler does: setOverHeadSpeech(false).
-local function msg(author, text, kind)
+local function msg(author, text, kind, range)
     local overHead = true
     return {
         isOverHeadSpeech = function() return overHead end,
         cancel = function() overHead = false end,
         getChat = function() return { getType = function() return kind or "say" end,
-                                      getRange = function() return kind == "shout" and 60 or 30 end } end,
+                                      getRange = function() return range or (kind == "shout" and 60 or 30) end } end,
         getAuthor = function() return author end,
         getText = function() return text end,
     }
@@ -185,6 +202,104 @@ handlers.OnAddMessage(msg("fay", "b"), 0)
 handlers.OnTick()
 eq("same tick, no redraw", #drawn, before)
 eq("same tick binds", ChatBubbleFix.StaleFix.getBound("fay") == fay, true)
+
+-- Bubbles drawn with Say() (RPChat and other Lua mods) ------------------------------
+-- p:Say(...) in the game's Lua looks Say up in IsoPlayer's method table.
+local function say(p, ...) playerIndex.Say(p, ...) end
+eq("Say wrapped", playerIndex.Say ~= gameSay, true)
+eq("install again keeps one wrapper", ChatBubbleFix.SayHook.install() and playerIndex.Say == ChatBubbleFix.SayHook.wrapper, true)
+
+handlers.OnChatWindowInit()
+before = #drawn
+local gus1 = mkPlayer("gus"); players.gus = gus1
+sayCalls = {}
+say(gus1, "hi")
+eq("original Say called once", #sayCalls, 1)
+eq("original Say gets the object", sayCalls[1].obj == gus1, true)
+eq("original Say gets the args", sayCalls[1].n == 1 and sayCalls[1].args[1] == "hi", true)
+handlers.OnTick()
+eq("first Say binds, no redraw", #drawn, before)
+eq("first Say binds live", ChatBubbleFix.StaleFix.getBound("gus") == gus1, true)
+say(gus1, "again"); handlers.OnTick();       eq("same object, no redraw", #drawn, before)
+local gus2 = mkPlayer("gus"); players.gus = gus2   -- timeout + rebuild
+printedBefore = #printed
+say(gus2, "*red*back"); handlers.OnTick()
+eq("stale -> Say redraw", #drawn, before + 1)
+eq("Say redraw logged", printed[printedBefore + 1],
+   "[ChatBubbleFix] redrawing say bubble from gus: cached player is stale")
+eq("Say redraw on live object", drawn[#drawn].obj == gus2, true)
+eq("Say redraw uses the line Java drew", drawn[#drawn].line, "filtered:[col=255,0,0]back")
+eq("Say redraw default range", drawn[#drawn].args[5], 30)
+-- The say chat's range comes from the last say message, even a cancelled one.
+local m25 = msg("me", "x", "say", 25); m25.cancel(); fire(m25, 0)
+say(gus2, "range"); handlers.OnTick()
+eq("Say redraw uses say chat range", drawn[#drawn].args[5], 25)
+before = #drawn
+-- Long form: only the "default" tag goes through the say chat.
+sayCalls = {}
+say(gus2, "w", 1, 1, 1, "Medium", 10, "whisper"); handlers.OnTick()
+eq("long form, other tag ignored", #drawn, before)
+eq("long form passes all args", sayCalls[1].n == 7 and sayCalls[1].args[7] == "whisper", true)
+say(gus2, "d", 1, 1, 1, "Medium", 30, "default"); handlers.OnTick()
+eq("long form, default tag repaired", #drawn, before + 1)
+before = #drawn
+say(localPlayer, "mine"); handlers.OnTick();  eq("local Say ignored", #drawn, before)
+gus2.allowConversation = false
+say(gus2, "muted"); handlers.OnTick();        eq("conversation off: ignored", #drawn, before)
+gus2.allowConversation = true
+gus2.zombie = true
+say(gus2, "braains"); handlers.OnTick();      eq("zombie Say(line): ignored", #drawn, before)
+gus2.zombie = false
+ChatBubbleFix.enabled = false
+say(gus2, "off"); handlers.OnTick();          eq("disabled flag, Say", #drawn, before)
+ChatBubbleFix.enabled = true
+-- Not allowed to talk: Java returns before the cache, so the first Say doesn't bind.
+handlers.OnChatWindowInit()
+local hal = mkPlayer("hal"); players.hal = hal; hal.allowConversation = false
+say(hal, "silent"); handlers.OnTick()
+eq("conversation off doesn't bind", ChatBubbleFix.StaleFix.getBound("hal"), nil)
+
+-- RPChat: cancels the vanilla say bubble, then draws its own with Say() on the live object.
+handlers.OnChatWindowInit()
+before = #drawn
+local ida1 = mkPlayer("ida"); players.ida = ida1
+local function rpSay(p, text)
+    local mv = msg(p:getUsername(), text, "say")
+    handlers.OnAddMessage(mv, 0)   -- this mod's handler runs first
+    mv.cancel()                    -- RPChat's handler
+    say(p, text)                   -- RPChat's bubble
+    handlers.OnTick()
+end
+rpSay(ida1, "one");                           eq("RPChat first bubble binds, no redraw", #drawn, before)
+eq("RPChat binding from Say", ChatBubbleFix.StaleFix.getBound("ida") == ida1, true)
+local ida2 = mkPlayer("ida"); players.ida = ida2
+rpSay(ida2, "two");                           eq("RPChat stale: one redraw", #drawn, before + 1)
+eq("RPChat redraw on live object", drawn[#drawn].obj == ida2, true)
+
+-- Errors in the hook never break Say.
+before = #drawn
+local broken = mkPlayer("jo"); players.jo = broken
+broken.isAllowConversation = nil              -- speaker() errors
+sayCalls = {}; printedBefore = #printed
+say(broken, "still said"); handlers.OnTick()
+eq("hook error: original still called", #sayCalls, 1)
+eq("hook error: no redraw", #drawn, before)
+eq("hook error logged", printed[printedBefore + 1] ~= nil
+   and printed[printedBefore + 1]:find("Say hook error", 1, true) ~= nil, true)
+say(broken, "again"); handlers.OnTick()
+local hookErrors = 0
+for i = printedBefore + 1, #printed do
+    if printed[i]:find("Say hook error", 1, true) then hookErrors = hookErrors + 1 end
+end
+eq("hook error logged once", hookErrors, 1)
+
+-- Say missing from the method table: no wrap, no error.
+local savedMeta = __classmetatables
+__classmetatables = { ["IsoPlayer.class"] = { __index = {} } }
+eq("no Say: install returns false", ChatBubbleFix.SayHook.install(), false)
+__classmetatables = nil
+eq("no metatables: install returns false", ChatBubbleFix.SayHook.install(), false)
+__classmetatables = savedMeta
 
 print(fails == 0 and "ALL PASS" or (fails .. " FAILED"))
 os.exit(fails == 0 and 0 or 1)

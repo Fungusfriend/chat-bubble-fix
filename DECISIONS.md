@@ -115,3 +115,18 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** Fungal RP Chat keeping a soft off switch (`ChatBubbleFix.enabled = false`); leaving double bubbles
   possible when both mods run until a later fix. Both offered by Claude.
 - **By:** Fungusfriend, answering Claude's question
+
+### Repair bubbles drawn with Say()
+
+- **Date:** 2026-12-11
+- **Decision:** Wrap `IsoPlayer:Say` in Lua (`SayHook.lua`) so bubbles drawn with `Say()` are repaired too. The
+  wrapper calls the original unchanged, mirrors which calls reach the say chat's cache, and queues them with the
+  `OnAddMessage` messages. Bubbles Java draws with `Say()` itself (a remote player's sneeze or cough) stay
+  unrepaired.
+- **Reason:** A compatibility check against RPChat (Workshop 3665391951) found it cancels vanilla's say and shout
+  bubbles and draws its own with `Say()`, which goes through the same stale cache but fires no `OnAddMessage`, so the
+  fix never saw them. Wrapping `Say` was the only option in this mod's control.
+- **Rejected:** Asking RPChat's author to draw on the live player or call `ChatBubbleFix.Bubbles.show` (cleaner, but
+  depends on them; RPChat's code can't be redistributed); only documenting that `Say()` bubbles aren't covered. All
+  three offered by Claude.
+- **By:** Fungusfriend, answering Claude's proposal

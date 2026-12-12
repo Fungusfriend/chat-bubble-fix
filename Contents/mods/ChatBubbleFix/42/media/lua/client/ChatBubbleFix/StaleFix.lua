@@ -24,6 +24,14 @@
 -- A message cancelled by then is skipped and leaves the copy alone, so such a mod needs no setting or flag.
 -- The live player is looked up on that tick, not at the moment Java drew; the two differ only if the speaker's
 -- object was replaced within that one tick.
+--
+-- Bubbles drawn with Say(): IsoGameCharacter.ProcessSay sends Say(line) (tag "default") through
+-- ChatManager.showInfoMessage to SayChat.showMessage. That message isn't shown in chat, so OnAddMessage never fires,
+-- but RangeBasedChat.showMessage still draws it through the same cache, on the cached object, not the one Say was
+-- called on. Chat mods such as RPChat draw every bubble this way. SayHook.lua wraps Say for Lua callers and queues
+-- those bubbles here, in order with the messages. Java calling Say itself (a remote player's sneeze or cough,
+-- SneezeCoughPacket) can't be seen: if that is a speaker's first bubble since Init, the copy misses Java's binding,
+-- which can cost repairs for that speaker until their object is replaced again, but never draws a second bubble.
 
 require "ChatBubbleFix/Core"
 require "ChatBubbleFix/Bubbles"
@@ -35,8 +43,11 @@ ChatBubbleFix.StaleFix = StaleFix
 
 -- username -> IsoPlayer the Java cache holds, or false where it holds null.
 local bound = {}
--- Say/shout messages from remote players, waiting for the next tick.
+-- Say/shout messages and Say() bubbles from remote players, waiting for the next tick.
 local pending = {}
+-- Range of the say chat, from the last say message seen: a Say() bubble comes with no chat object. Until a say
+-- message arrives, Bubbles.FORMATS.say.range is used.
+local sayRange = nil
 
 -- Java's Init clears its cache, so bubbles queued before it are dropped too.
 function StaleFix.reset()
@@ -51,24 +62,36 @@ end
 
 local function onAddMessage(msg, tabID)
     if not ChatBubbleFix.enabled or not isClient() then return end
-    if not msg:isOverHeadSpeech() then return end
 
     local chat = msg:getChat()
     if chat == nil then return end
     local kind = tostring(chat:getType())
     if Bubbles.FORMATS[kind] == nil then return end   -- say and shout only; radio draws its own way
 
+    local range = chat:getRange()
+    if kind == "say" then sayRange = range end   -- also from cancelled messages: the chat's range is the same
+    if not msg:isOverHeadSpeech() then return end
+
     local author = msg:getAuthor()
     -- Java draws the local player's own messages on their own chat element, which is never stale.
     if author == nil or author == "" or Bubbles.isLocalUsername(author) then return end
 
-    pending[#pending + 1] = { msg = msg, kind = kind, author = author, range = chat:getRange() }
+    pending[#pending + 1] = { msg = msg, kind = kind, author = author, range = range }
 end
 
--- One queued message, once every OnAddMessage handler has run.
+-- Called by SayHook.lua after Say() drew a bubble through the say chat. Java drew it like a say message, so it is
+-- checked like one. Say() bubbles can't be cancelled.
+function StaleFix.queueSay(author, text)
+    if not ChatBubbleFix.enabled or not isClient() then return end
+    if author == nil or author == "" or Bubbles.isLocalUsername(author) then return end
+    pending[#pending + 1] = { kind = "say", author = author, range = sayRange, text = text }
+end
+
+-- One queued bubble, once every OnAddMessage handler has run.
 local function check(p)
     local msg, kind, author = p.msg, p.kind, p.author
-    if not msg:isOverHeadSpeech() then return end   -- cancelled by another mod: Java didn't draw or cache it
+    -- Cancelled by another mod: Java didn't draw or cache it.
+    if msg and not msg:isOverHeadSpeech() then return end
 
     local live = Bubbles.getLivePlayer(author)
     local cached = bound[author]
@@ -89,7 +112,7 @@ local function check(p)
     -- Always logged (not only in debug mode): it's rare, and shows in a player's console.txt that the fix ran.
     ChatBubbleFix.info("redrawing %s bubble from %s: cached player is %s", kind, author,
         cached and "stale" or "null")
-    Bubbles.show(live, msg:getText(), { format = kind, range = p.range })
+    Bubbles.show(live, msg and msg:getText() or p.text, { format = kind, range = p.range })
 end
 
 local function onTick()
