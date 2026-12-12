@@ -49,7 +49,7 @@ ChatBubbleFix.Bubbles.show("username", "*red*Hello", { format = "say" })
 ChatBubbleFix.Bubbles.show(player, "Raw [col=255,0,0]markup", { raw = true, range = 15, r = 1, g = 0.8, b = 0.2 })
 
 -- Vanilla bubble markup, as a string.
-ChatBubbleFix.Text.parseForBubble("*red*hot *axe*")   --> "[col=255,0,0]hot [img=Item_Axe]"
+ChatBubbleFix.Text.parseForBubble("*red*hot *axe*")   --> "[col=255,0,0]hot [img=Axe]"
 
 -- Turn off the vanilla repair. Not needed to stop double bubbles if your mod cancels vanilla's bubble with
 -- message:setOverHeadSpeech(false): the repair skips those.
