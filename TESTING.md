@@ -9,8 +9,8 @@ PC (below).
 .\tests\run-tests.ps1
 ```
 
-They cover the text port (colour and icon markup, vanilla's quirks) and the stale-binding logic, with the game API
-stubbed out. They don't prove the game calls behave as expected: that's what the in-game cases are for.
+They cover the text port (colour and icon markup, vanilla's quirks), the stale-binding logic and the `Say()` wrapper,
+with the game API stubbed out. They don't prove the game calls behave as expected: that's what the in-game cases are for.
 
 ## Two clients on one PC
 
@@ -20,7 +20,9 @@ Follow [`MP-TWO-CLIENTS.md`](https://github.com/Fungusfriend/pz-tools/blob/main/
 - Deploy with pz-tools' [`Deploy-PzMods.ps1`](https://github.com/Fungusfriend/pz-tools/blob/main/scripts/Deploy-PzMods.ps1):
   `Deploy-PzMods.ps1 chat-bubble-fix -NoSteam`, then restart whatever was running.
 - Server `servertest.ini`: `Mods=ChatBubbleFix` (empty for case 1). Case 12 also needs
-  `Deploy-PzMods.ps1 fungal-rp-chat -NoSteam` and `Mods=ChatBubbleFix;FungalRPChat`.
+  `Deploy-PzMods.ps1 fungal-rp-chat -NoSteam` and `Mods=ChatBubbleFix;FungalRPChat`. Cases 13 and 14 need RPChat
+  (Workshop 3665391951, mod id `RPChat`) in the non-Steam profiles: pz-tools'
+  `Link-PzWorkshopMods.ps1 3665391951`, then `Mods=RPChat` (13) or `Mods=ChatBubbleFix;RPChat` (14).
 - **B (`tester2`) is the viewer, A (`admin`) is the speaker.** Put both characters next to each other.
 
 ### Why the viewer must be the non-admin
@@ -56,9 +58,11 @@ Watch B's `C:\Development\PZ-Dev-NoSteam-B\console.txt`. Every repair logs a lin
 | 7 | **Viewer reconnect resets.** After case 2, B disconnects and rejoins. A speaks: one bubble, no redraw line. | |
 | 8 | **Speaker relogs.** A disconnects and rejoins, then speaks. B sees one bubble. Expected with a redraw line (B's client built a new player for A, the same as a timeout); a bubble without one means vanilla handled this path, also a pass, but note it. | |
 | 9 | **Speaker dies and respawns.** A speaks after respawning: B sees one bubble, no redraw line (vanilla re-resolves a dead cached player). | |
-| 10 | **No errors.** Search both clients' `console.txt` for `ChatBubbleFix`, `ERROR` and `tried to call nil`. | |
+| 10 | **No errors.** Search both clients' `console.txt` for `ChatBubbleFix`, `ERROR` and `tried to call nil`. There must be no `IsoPlayer.Say not found` or `Say hook error` line: either means bubbles drawn with `Say()` aren't repaired. | |
 | 11 | **First message before the player exists.** If A's first message after B joins arrives while B's client has no player for A, vanilla caches null and never looks again, so A never gets bubbles on B. Setup: A turns invisible next to B, then B disconnects and rejoins, so B's cache is empty and A isn't sent to B. A says something, turns visible, waits until B can see A, then says something else. **Without the fix** (`Mods=` empty, run with case 1): B sees both chat lines but no bubble for the second. **With the fix** (run with case 2): B sees the second bubble, and the redraw line ends `cached player is null`. If B doesn't get the first chat line at all, the server didn't send it to B: note that, and try A speaking within a second of B joining instead. | |
 | 12 | **Chat mod that cancels vanilla's bubble.** `Mods=ChatBubbleFix;FungalRPChat` (Fungal RP Chat cancels every vanilla say/shout bubble and draws its own). Time A out, bring A back. A presses the Shout key, then says `/s hi`. B sees one bubble per message, in A's name colour, and B's console has no redraw line. | |
+| 13 | **Repro: RPChat without the fix.** `Mods=RPChat`, server restarted. A says `/s hi`: B sees RPChat's bubble. Time A out, bring A back, A says `/s hi again`: B sees it in chat but **no bubble**. Also try `/me waves` and typing without sending (RPChat's typing dots, sandbox `EnableTextBubbles`). If B still sees the bubbles, RPChat isn't affected, and case 14 only checks for double bubbles. | |
+| 14 | **Fix: RPChat.** `Mods=ChatBubbleFix;RPChat`, server restarted, both clients rejoined. Before a timeout, A says `/s hi`: B sees one bubble and no redraw line. Time A out, bring A back, then repeat case 13's messages: B sees one bubble for each, and B's console shows `redrawing say bubble from admin: cached player is stale` for each. RPChat's typing dots (sandbox `EnableTextBubbles`) log a redraw line every few seconds while A types: expected. | |
 
 ## Results
 
@@ -75,3 +79,6 @@ Watch B's `C:\Development\PZ-Dev-NoSteam-B\console.txt`. Every repair logs a lin
   work.
 - Font choice for non-English text is approximate (vanilla checks the loaded Dialogue font's size).
 - Messages sent with chat output turned off for their tab don't fire `OnAddMessage`, so they can't be repaired.
+- Bubbles Java draws with `Say()` itself, such as another player's sneeze or cough, never pass through Lua, so they
+  can't be repaired. If one is a player's first bubble since you connected, later bubbles from that player may also go
+  unrepaired until their object is replaced again (never doubled).
