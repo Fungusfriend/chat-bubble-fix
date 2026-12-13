@@ -25,6 +25,13 @@ Follow [`MP-TWO-CLIENTS.md`](https://github.com/Fungusfriend/pz-tools/blob/main/
   14 need RPChat (Workshop 3665391951, mod id `RPChat`, folder `SC_RPC42`) the same way:
   `Link-PzWorkshopMods.ps1 3665391951`, then `Mods=RPChat` (13) or `Mods=ChatBubbleFix;RPChat` (14). The link script
   adds the mod id to `Mods=` while the server is stopped; `-Remove` takes the links out again.
+- Sandbox value, set on the server (`servertest_SandboxVars.lua`), so the cases can see each repair in B's console
+  (case 15 sets it back to the default):
+  ```lua
+  ChatBubbleFix = {
+      LogRedraws = true,
+  },
+  ```
 - **B (`tester2`) is the viewer, A (`admin`) is the speaker.** Put both characters next to each other.
 
 ### Why the viewer must be the non-admin
@@ -37,8 +44,9 @@ who goes out of range or invisible for over 5 s is replaced by a new object, and
 
 ## In-game cases
 
-Watch B's `C:\Development\PZ-Dev-NoSteam-B\console.txt`. Every repair logs a line, debug mode or not:
-`[ChatBubbleFix] redrawing say bubble from admin: cached player is stale`.
+Watch B's `C:\Development\PZ-Dev-NoSteam-B\console.txt`. With the "Log repaired bubbles" sandbox option on (see the
+setup above), every repair logs a line: `[ChatBubbleFix] redrawing say bubble from admin: cached player is stale`.
+Without it, only a client in debug mode logs them, and B can't join in debug mode as an ordinary player.
 
 **Time A out on B's client** (A must have spoken near B first, so B's cache holds A's current object), then bring A back:
 - **Invisible** (easiest): A types `/invisible` in chat, waits 10 s, types `/invisible` again. From the server console:
@@ -65,6 +73,7 @@ Watch B's `C:\Development\PZ-Dev-NoSteam-B\console.txt`. Every repair logs a lin
 | 12 | **Chat mod that cancels vanilla's bubble.** `Mods=ChatBubbleFix;TICS` (Total Immersive Chat System, Workshop 3366438318, default sandbox options), server restarted, both clients rejoined. TICS cancels every vanilla player bubble (`setOverHeadSpeech(false)`) and draws its own, finding the speaker by username each time. Time A out, bring A back. A presses the Shout key (`Q`): vanilla sends the callout as a chat message, TICS cancels its bubble and shows its own yell bubble instead. Then A says `/s hi`: TICS sends that over its own network, not vanilla chat, so Chat Bubble Fix never sees it. B sees one TICS bubble per message, never a vanilla bubble as well, and B's console has no redraw line. **Without the fix** (`Mods=TICS`), B also sees every TICS bubble: TICS finds the player itself, so vanilla's stale cache doesn't affect it. | 2026-12-12 |
 | 13 | **Repro: RPChat without the fix.** `Mods=RPChat`, server restarted. A says `/s hi`: B sees RPChat's bubble. Time A out, bring A back, A says `/s hi again`: B sees it in chat but **no bubble**. Also try `/me waves` and typing without sending (RPChat's typing dots, sandbox `EnableTextBubbles`). If B still sees the bubbles, RPChat isn't affected, and case 14 only checks for double bubbles. | 2026-12-12 |
 | 14 | **Fix: RPChat.** `Mods=ChatBubbleFix;RPChat`, server restarted, both clients rejoined. Before a timeout, A says `/s hi`: B sees one bubble and no redraw line. Time A out, bring A back, then repeat case 13's messages: B sees one bubble for each, and B's console shows `redrawing say bubble from admin: cached player is stale` for each. RPChat's typing dots (sandbox `EnableTextBubbles`) log a redraw line every few seconds while A types: expected. | 2026-12-12 |
+| 15 | **Redraw logging off by default.** `Mods=ChatBubbleFix`, the `ChatBubbleFix` block removed from `servertest_SandboxVars.lua` (or `LogRedraws = false`), server restarted, both clients rejoined. In admin, A opens the Sandbox Options page: the Chat Bubble Fix page shows "Log repaired bubbles", unticked. Time A out, bring A back, A says something: B sees the bubble, and B's console has no `[ChatBubbleFix] redrawing` line. Then put `LogRedraws = true` back, restart the server, both rejoin, repeat: the bubble shows and B logs the redraw line. | |
 
 ## Results
 

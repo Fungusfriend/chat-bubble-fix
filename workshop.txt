@@ -8,6 +8,7 @@ description=[h2]Features[/h2]
 description=[list]
 description=[*][b]Missing bubbles come back[/b]: when the game would lose another player's bubble, the mod draws it on that player, with vanilla's colors, item icons and font, at vanilla's range (30 tiles for talking, 60 for shouts).
 description=[*][b]Only steps in when needed[/b]: otherwise vanilla draws the bubble as usual, so you never get two.
+description=[*][b]Log repaired bubbles[/b] (sandbox option, set by the server admin, default off): each player's game writes a line to its console.txt for every bubble it brings back. For testing; leave it off on a busy server.
 description=[/list]
 description=
 description=[h2]Bonus features[/h2]

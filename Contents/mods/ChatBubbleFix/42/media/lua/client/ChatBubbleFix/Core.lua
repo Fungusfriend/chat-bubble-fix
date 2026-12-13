@@ -6,7 +6,7 @@
 
 ChatBubbleFix = ChatBubbleFix or {}
 
-ChatBubbleFix.VERSION = "0.1.0"
+ChatBubbleFix.VERSION = "0.2.0"   -- same as modversion= in mod.info (tests/test_modversion.lua checks)
 
 -- Set to false from another mod to turn off the vanilla stale-bubble repair. The public helpers keep working.
 -- A chat mod that cancels vanilla's bubble (setOverHeadSpeech(false)) and draws its own doesn't need this: the
@@ -15,7 +15,7 @@ if ChatBubbleFix.enabled == nil then
     ChatBubbleFix.enabled = true
 end
 
--- Always printed to console.txt. For rare events worth seeing in a player's log, such as a repaired bubble.
+-- Always printed to console.txt. For rare events worth seeing in a player's log, such as a broken hook.
 function ChatBubbleFix.info(fmt, ...)
     print("[ChatBubbleFix] " .. string.format(fmt, ...))
 end
@@ -25,6 +25,14 @@ function ChatBubbleFix.log(fmt, ...)
     if isDebugEnabled() then
         ChatBubbleFix.info(fmt, ...)
     end
+end
+
+-- Whether to log each repaired bubble: the "Log repaired bubbles" sandbox option (default off), or debug mode.
+-- Off by default because a busy server repairs many bubbles, and chat mods that draw typing indicators as bubbles
+-- can repair several a second. Ordinary players can't join with -debug, so tests turn on the sandbox option.
+function ChatBubbleFix.logRedraws()
+    local vars = SandboxVars and SandboxVars.ChatBubbleFix
+    return (vars ~= nil and vars.LogRedraws == true) or isDebugEnabled()
 end
 
 return ChatBubbleFix

@@ -109,9 +109,10 @@ local function check(p)
     if cached == live then return end   -- Java drew on the right object
     if live == nil then return end      -- nobody to draw on (Java's draw went nowhere too)
 
-    -- Always logged (not only in debug mode): it's rare, and shows in a player's console.txt that the fix ran.
-    ChatBubbleFix.info("redrawing %s bubble from %s: cached player is %s", kind, author,
-        cached and "stale" or "null")
+    if ChatBubbleFix.logRedraws() then
+        ChatBubbleFix.info("redrawing %s bubble from %s: cached player is %s", kind, author,
+            cached and "stale" or "null")
+    end
     Bubbles.show(live, msg and msg:getText() or p.text, { format = kind, range = p.range })
 end
 

@@ -49,8 +49,9 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
-### The redraw always logs
+### ~~The redraw always logs~~
 
+- **Status:** ❌ Superseded 2026-12-13 by [Log repaired bubbles behind a sandbox option](#log-repaired-bubbles-behind-a-sandbox-option)
 - **Date:** Not recorded (2026-12-07 to 2026-12-08)
 - **Decision:** Every redraw writes a log line, not only in debug mode.
 - **Reason:** Testers can see it in a player's `console.txt`.
@@ -166,3 +167,15 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** Not recorded.
 - **Rejected:** Not recorded.
 - **By:** Fungusfriend
+
+### Log repaired bubbles behind a sandbox option
+
+- **Date:** 2026-12-13
+- **Decision:** The redraw line is logged only when the "Log repaired bubbles" sandbox option
+  (`SandboxVars.ChatBubbleFix.LogRedraws`) is on, default off, or in debug mode. `TESTING.md` turns it on for the
+  in-game cases.
+- **Reason:** Logging every redraw would fill a busy server's player logs, especially with a chat mod that draws
+  typing indicators as bubbles.
+- **Rejected:** A per-player tick box in Options > Mods (Claude's recommendation); debug mode only, which client B
+  can't use as an ordinary player, so the test cases couldn't see the line. Both offered by Claude.
+- **By:** Fungusfriend, answering Claude's proposal

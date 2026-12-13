@@ -63,11 +63,12 @@ Bubbles your mod draws with `player:Say(text)` are repaired without any change t
 
 | File | What it does |
 |---|---|
-| `Core.lua` | Namespace, `enabled` flag, logging (`info` always; `log` only with `-debug`). Each repaired bubble is always logged. |
+| `Core.lua` | Namespace, `enabled` flag, logging (`info` always; `log` only with `-debug`). `logRedraws()`: whether to log each repaired bubble (the "Log repaired bubbles" sandbox option, default off, or `-debug`). |
 | `Text.lua` | Port of `ChatUtility.parseStringForChatBubble` and `RangeBasedChat.selectFont`. |
 | `Bubbles.lua` | Vanilla say/shout bubble settings, live player lookup, `show()`. |
 | `StaleFix.lua` | Copy of the Java cache and the repair, a tick after `OnAddMessage` or `Say()`. |
 | `SayHook.lua` | Wraps `IsoPlayer:Say` so bubbles drawn with `Say()` are repaired too. |
+| `media/sandbox-options.txt` | The "Log repaired bubbles" sandbox option (`SandboxVars.ChatBubbleFix.LogRedraws`), with its English text in `media/lua/shared/Translate/EN/Sandbox.json`. |
 
 ## Testing
 
