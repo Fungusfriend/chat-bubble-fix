@@ -25,9 +25,19 @@ end
 getTexture = function(n) if n == "Item_NoTex" then return nil end return {} end
 -- Client B (an ordinary player) runs without -debug, so test with debug mode off.
 isDebugEnabled = function() return false end
+-- The game fills SandboxVars with each option's default: "Log repaired bubbles" is off.
+SandboxVars = { ChatBubbleFix = { LogRedraws = false } }
 local printed = {}
 local realPrint = print
 print = function(s) printed[#printed + 1] = s; realPrint(s) end
+-- The mod's console lines printed since index `from` (the test's own ok/FAIL lines go through print too).
+local function modLines(from)
+    local n = 0
+    for i = from + 1, #printed do
+        if printed[i]:find("[ChatBubbleFix]", 1, true) == 1 then n = n + 1 end
+    end
+    return n
+end
 UIFont = { Dialogue = "Dialogue", Medium = "Medium" }
 local handlers = {}
 Events = setmetatable({}, { __index = function(t, k)
@@ -138,12 +148,29 @@ fire(msg("bob", "second"), 0);             eq("same object, no redraw", #drawn, 
 local bob2 = mkPlayer("bob"); players.bob = bob2   -- timeout + rebuild
 local printedBefore = #printed
 fire(msg("bob", "*red*after"), 0);         eq("stale -> redraw", #drawn, 1)
-eq("redraw logged without debug mode", printed[printedBefore + 1],
-   "[ChatBubbleFix] redrawing say bubble from bob: cached player is stale")
+eq("redraw not logged by default", modLines(printedBefore), 0)
 eq("redraw on live object", drawn[1] and drawn[1].obj == bob2, true)
 eq("redraw parsed", drawn[1] and drawn[1].line, "[col=255,0,0]after")
 eq("say range", drawn[1] and drawn[1].args[5], 30)
+SandboxVars.ChatBubbleFix.LogRedraws = true
+printedBefore = #printed
 fire(msg("bob", "shout!", "shout"), 0);    eq("still stale, shout redraw", #drawn, 2)
+eq("redraw logged with the sandbox option", printed[printedBefore + 1],
+   "[ChatBubbleFix] redrawing shout bubble from bob: cached player is stale")
+eq("sandbox option: one line per redraw", modLines(printedBefore), 1)
+-- The switch itself: the sandbox option, or debug mode.
+SandboxVars.ChatBubbleFix.LogRedraws = false
+eq("option off: no redraw log", ChatBubbleFix.logRedraws(), false)
+isDebugEnabled = function() return true end
+eq("debug mode: redraw log", ChatBubbleFix.logRedraws(), true)
+isDebugEnabled = function() return false end
+local savedVars = SandboxVars
+SandboxVars = nil
+eq("no SandboxVars: no redraw log, no error", ChatBubbleFix.logRedraws(), false)
+SandboxVars = {}
+eq("no ChatBubbleFix page: no redraw log, no error", ChatBubbleFix.logRedraws(), false)
+SandboxVars = savedVars
+SandboxVars.ChatBubbleFix.LogRedraws = true
 eq("shout range", drawn[2].args[5], 60)
 eq("shout bbcode off", drawn[2].args[7], false)
 fire(msg("me", "mine"), 0);                eq("local author ignored", #drawn, 2)

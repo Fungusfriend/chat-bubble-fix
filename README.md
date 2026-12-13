@@ -1,8 +1,5 @@
 # Chat Bubble Fix
 
-> [!CAUTION]
-> Work in progress: this mod has not been fully tested yet. Expect bugs.
-
 Project Zomboid (Build 42) client mod. Fixes other players' chat bubbles disappearing in multiplayer after they teleport,
 go invisible or leave your area and come back, or after your own game freezes or lags for a few seconds.
 
@@ -66,11 +63,12 @@ Bubbles your mod draws with `player:Say(text)` are repaired without any change t
 
 | File | What it does |
 |---|---|
-| `Core.lua` | Namespace, `enabled` flag, logging (`info` always; `log` only with `-debug`). Each repaired bubble is always logged. |
+| `Core.lua` | Namespace, `enabled` flag, logging (`info` always; `log` only with `-debug`). `logRedraws()`: whether to log each repaired bubble (the "Log repaired bubbles" sandbox option, default off, or `-debug`). |
 | `Text.lua` | Port of `ChatUtility.parseStringForChatBubble` and `RangeBasedChat.selectFont`. |
 | `Bubbles.lua` | Vanilla say/shout bubble settings, live player lookup, `show()`. |
 | `StaleFix.lua` | Copy of the Java cache and the repair, a tick after `OnAddMessage` or `Say()`. |
 | `SayHook.lua` | Wraps `IsoPlayer:Say` so bubbles drawn with `Say()` are repaired too. |
+| `media/sandbox-options.txt` | The "Log repaired bubbles" sandbox option (`SandboxVars.ChatBubbleFix.LogRedraws`), with its English text in `media/lua/shared/Translate/EN/Sandbox.json`. |
 
 ## Testing
 
@@ -95,3 +93,10 @@ says so.
 Additional permission under GNU GPL version 3 section 7: If you modify this mod, or any covered work, by combining it
 with `Text.lua` (or a modified version of it), containing parts covered by the terms of Project Zomboid's licence, the
 licensors of this mod grant you additional permission to convey the resulting work.
+
+### Exception: the mod icon
+
+`Contents/mods/ChatBubbleFix/common/chatbubblefix_icon.png` is made by
+[Vectors Market](https://www.flaticon.com/authors/vectors-market) from [Flaticon](https://www.flaticon.com/), resized
+to 32×32. It's used under Flaticon's license, with the credit on the Workshop page, and is not licensed under the
+GPL.

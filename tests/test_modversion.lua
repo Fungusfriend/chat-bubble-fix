@@ -43,6 +43,16 @@ if f then
     local value = lines[1] and lines[1]:match("^modversion=(.-)%s*$")
     check("modversion= starts its line", value ~= nil)
     check("modversion=" .. tostring(value) .. " is MAJOR.MINOR.PATCH", isVersion(value))
+
+    -- ChatBubbleFix.VERSION in Core.lua, which other mods can read, must match.
+    local core = io.open(repo .. "/Contents/mods/ChatBubbleFix/42/media/lua/client/ChatBubbleFix/Core.lua", "rb")
+    check("Core.lua found", core ~= nil)
+    if core then
+        local src = core:read("*a")
+        core:close()
+        local v = src:match('ChatBubbleFix%.VERSION%s*=%s*"([^"]*)"')
+        check("ChatBubbleFix.VERSION (" .. tostring(v) .. ") matches modversion=", v ~= nil and v == value)
+    end
 end
 
 print(string.format("%d/%d passed", count - fails, count))
