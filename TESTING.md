@@ -20,9 +20,11 @@ Follow [`MP-TWO-CLIENTS.md`](https://github.com/Fungusfriend/pz-tools/blob/main/
 - Deploy with pz-tools' [`Deploy-PzMods.ps1`](https://github.com/Fungusfriend/pz-tools/blob/main/scripts/Deploy-PzMods.ps1):
   `Deploy-PzMods.ps1 chat-bubble-fix -NoSteam`, then restart whatever was running.
 - Server `servertest.ini`: `Mods=ChatBubbleFix` (empty for case 1). Case 12 also needs
-  `Deploy-PzMods.ps1 fungal-rp-chat -NoSteam` and `Mods=ChatBubbleFix;FungalRPChat`. Cases 13 and 14 need RPChat
-  (Workshop 3665391951, mod id `RPChat`) in the non-Steam profiles: pz-tools'
-  `Link-PzWorkshopMods.ps1 3665391951`, then `Mods=RPChat` (13) or `Mods=ChatBubbleFix;RPChat` (14).
+  TICS (Workshop 3366438318, mod id `TICS`, folder `TotalImmersiveChatSystem`) in the non-Steam profiles: pz-tools'
+  `Link-PzWorkshopMods.ps1 3366438318`, then `Mods=ChatBubbleFix;TICS` (`Mods=TICS` without the fix). Cases 13 and
+  14 need RPChat (Workshop 3665391951, mod id `RPChat`, folder `SC_RPC42`) the same way:
+  `Link-PzWorkshopMods.ps1 3665391951`, then `Mods=RPChat` (13) or `Mods=ChatBubbleFix;RPChat` (14). The link script
+  adds the mod id to `Mods=` while the server is stopped; `-Remove` takes the links out again.
 - **B (`tester2`) is the viewer, A (`admin`) is the speaker.** Put both characters next to each other.
 
 ### Why the viewer must be the non-admin
