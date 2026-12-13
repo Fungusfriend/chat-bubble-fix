@@ -130,3 +130,15 @@ text, so an emoji or added word would break links to the entry.
   depends on them; RPChat's code can't be redistributed); only documenting that `Say()` bubbles aren't covered. All
   three offered by Claude.
 - **By:** Fungusfriend, answering Claude's proposal
+
+### Test other chat mods with TICS, not Fungal RP Chat
+
+- **Date:** 2026-12-12
+- **Decision:** `TESTING.md` case 12 (a chat mod that cancels vanilla's bubble and draws its own) runs with Total
+  Immersive Chat System (TICS, Workshop 3366438318) instead of Fungal RP Chat.
+- **Reason:** Fungal RP Chat is untested, so a failure could be its bug rather than this mod's; a mod already on the
+  Workshop is a better reference. TICS cancels every vanilla player bubble and draws its own without `Say()`, so it
+  doesn't overlap the RPChat cases (13 and 14).
+- **Rejected:** buffy's roleplay chat+ (Language Journals, 3769283136), which draws with `Say()` like RPChat;
+  B42 RP Chat by Hornet (3775749548), which doesn't cancel vanilla's bubble. Both offered by Claude.
+- **By:** Fungusfriend, accepting Claude's recommendation
