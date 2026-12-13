@@ -37,9 +37,12 @@ description=[*]Messages in a chat tab whose output is turned off can't be repair
 description=[*]Other players' sneeze and cough bubbles can't be repaired: the game draws them without going through any mod.
 description=[/list]
 description=
+description=[h2]Credits[/h2]
+description=Mod icon made by [url=https://www.flaticon.com/authors/vectors-market]Vectors Market[/url] from [url=http://www.flaticon.com/]www.flaticon.com[/url]
+description=
 description=[h2]Source[/h2]
 description=Source code, bug reports and details of how it works: [url=https://github.com/Fungusfriend/chat-bubble-fix]GitHub[/url]
-description=License: GPL-3.0-or-later, except Text.lua, which is ported from the game's own code and stays The Indie Stone's.
+description=License: GPL-3.0-or-later, except Text.lua, which is ported from the game's own code and stays The Indie Stone's, and the mod icon, which is Vectors Market's (see Credits).
 description=
 description=[h2]AI disclosure[/h2]
 description=Generated with Claude Opus 5.5. Validated by thorough in-game testing and code review. I'm a seasoned software developer, so I understand good coding practices and security considerations. I generally leave the writing tasks to the AI, as it is faster and more thorough, but I review all generated code and documentation.

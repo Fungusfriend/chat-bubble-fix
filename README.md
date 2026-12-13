@@ -92,3 +92,10 @@ says so.
 Additional permission under GNU GPL version 3 section 7: If you modify this mod, or any covered work, by combining it
 with `Text.lua` (or a modified version of it), containing parts covered by the terms of Project Zomboid's licence, the
 licensors of this mod grant you additional permission to convey the resulting work.
+
+### Exception: the mod icon
+
+`Contents/mods/ChatBubbleFix/common/icon.png` is made by
+[Vectors Market](https://www.flaticon.com/authors/vectors-market) from [Flaticon](https://www.flaticon.com/), resized
+to 128×128. It's used under Flaticon's license, with the credit on the Workshop page, and is not licensed under the
+GPL.
