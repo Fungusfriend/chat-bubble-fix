@@ -142,3 +142,17 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** buffy's roleplay chat+ (Language Journals, 3769283136), which draws with `Say()` like RPChat;
   B42 RP Chat by Hornet (3775749548), which doesn't cancel vanilla's bubble. Both offered by Claude.
 - **By:** Fungusfriend, accepting Claude's recommendation
+
+### Keep the redraw instead of repairing the cache
+
+- **Date:** 2026-12-12
+- **Decision:** The fix keeps redrawing bubbles that went to a stale player rather than getting the cache repaired.
+  Lua can't clear or edit the cache (build 26486631): `RangeBasedChat` isn't exposed to Lua, `ChatBase` has no
+  `Init()`, and the reflection functions only work in debug mode. The only way in is indirect: set the stale
+  object's health below 0, so Java's `isDead()` check looks the speaker up again and replaces the entry.
+- **Reason:** Not recorded.
+- **Rejected:** Marking the stale object dead in `OnAddMessage` and before `Say()`, keeping the redraw only for
+  entries cached as null (Claude's recommendation); also marking it each tick, which would cover the sneeze and cough
+  bubbles Java draws with `Say()` but risks a null pointer error in vanilla code if the live object is gone when the
+  bubble is drawn. Both offered by Claude.
+- **By:** Fungusfriend, answering Claude's proposal
