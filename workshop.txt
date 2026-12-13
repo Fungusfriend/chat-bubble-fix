@@ -1,4 +1,5 @@
 version=1
+id=3855688473
 title=Chat Bubble Fix
 description=In multiplayer, another player's chat bubbles can stop showing above their head after they teleport, go invisible or leave your area and come back, or after your own game freezes or lags for a few seconds. Their messages still reach the chat window, but the bubbles stay gone until you reconnect. This mod puts the bubbles back.
 description=
