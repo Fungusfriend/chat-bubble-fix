@@ -40,7 +40,7 @@ description=[/list]
 description=
 description=[h2]Credits[/h2]
 description=Mod icon made by [url=https://www.flaticon.com/authors/vectors-market]Vectors Market[/url] from [url=http://www.flaticon.com/]www.flaticon.com[/url]
-description=Preview image font: [url=https://fonts.google.com/specimen/Bitcount+Grid+Double]Bitcount Grid Double[/url] by Petr van Blokland (SIL Open Font License)
+description=Preview image and poster font: [url=https://fonts.google.com/specimen/Bitcount+Grid+Double]Bitcount Grid Double[/url] by Petr van Blokland (SIL Open Font License)
 description=
 description=[h2]Source[/h2]
 description=Source code, bug reports and details of how it works: [url=https://github.com/Fungusfriend/chat-bubble-fix]GitHub[/url]

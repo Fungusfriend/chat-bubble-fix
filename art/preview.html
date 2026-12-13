@@ -3,7 +3,8 @@
   Copyright (C) 2026 Fungusfriend
   SPDX-License-Identifier: GPL-3.0-or-later
 
-  Source of the Workshop thumbnail, preview.png (512x512). Render it with art/render-preview.ps1.
+  Source of the Workshop thumbnail, preview.png (512x512), and the mod's poster (256x256, ?size=256, which scales
+  the whole page down). Render them with art/render-preview.ps1.
   The font, Bitcount Grid Double by Petr van Blokland (SIL Open Font License), loads from Google Fonts, so rendering
   needs internet access. Colors match the mod icon's three bubbles.
 -->
@@ -56,6 +57,11 @@
   .bubble { color: var(--yellow); }
   .fix { color: var(--teal); }
 </style>
+<script>
+  // ?size=256 draws the same 512px layout scaled down, so text and dots stay sharp at the smaller size.
+  const size = Number(new URLSearchParams(location.search).get("size")) || 512;
+  document.documentElement.style.zoom = size / 512;
+</script>
 </head>
 <body>
 <div class="logo" aria-label="Chat Bubble Fix">

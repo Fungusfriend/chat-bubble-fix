@@ -50,5 +50,35 @@ if f then
     check(string.format("preview.png is at most 1,024,000 bytes (%d)", #data), #data <= 1024000)
 end
 
+-- mod.info's poster= and icon= files. The game looks for each next to mod.info (the 42 folder), then in common
+-- (ChooseGameInfo.readModInfoAux, build 26486631), and draws the main poster stretched to 200x200, so it must be square.
+local modDir = repo .. "/Contents/mods/ChatBubbleFix"
+local info = io.open(modDir .. "/42/mod.info", "rb")
+check("mod.info found", info ~= nil)
+if info then
+    local text = info:read("*a")
+    info:close()
+    local images = 0
+    for line in text:gmatch("[^\r\n]+") do
+        local key, name = line:match("^(%a+)=(.-)%s*$")
+        if key == "poster" or key == "icon" then
+            images = images + 1
+            local img = io.open(modDir .. "/42/" .. name, "rb") or io.open(modDir .. "/common/" .. name, "rb")
+            check(key .. "=" .. name .. " exists in 42 or common", img ~= nil)
+            if img then
+                local pw, ph = pngSize(img:read("*a"))
+                img:close()
+                check(key .. "=" .. name .. " is a PNG", pw ~= nil)
+                if key == "poster" then
+                    check(string.format("%s is square (%sx%s)", name, tostring(pw), tostring(ph)), pw ~= nil and pw == ph)
+                end
+            end
+            check(key .. "=" .. name .. " is lowercase", name == name:lower())
+        end
+    end
+    check("mod.info has a poster= and an icon= (" .. images .. " image lines)",
+        text:match("[\r\n]poster=") ~= nil and text:match("[\r\n]icon=") ~= nil)
+end
+
 print(string.format("%d/%d passed", count - fails, count))
 os.exit(fails == 0 and 0 or 1)
