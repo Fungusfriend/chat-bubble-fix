@@ -162,7 +162,7 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-12
 - **Decision:** The mod's `icon=` is Vectors Market's three chat bubbles icon from Flaticon, credited on the Workshop
   page ("Mod icon made by Vectors Market from www.flaticon.com"). The icon isn't covered by the GPL; the README says
-  so. It ships resized to 128×128, since the mod list draws icons at about 28 px.
+  so. It ships as `common/chatbubblefix_icon.png`, resized to 32×32, as pz-tools' `WORKSHOP-PAGE.md` advises.
 - **Reason:** Not recorded.
 - **Rejected:** Not recorded.
 - **By:** Fungusfriend
