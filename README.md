@@ -19,6 +19,10 @@ window. Reconnecting clears the cache, which is why relogging "fixes" it.
 Second, smaller bug in the same code: if someone's first message arrives before your client has their player, `null` is
 cached and they never get bubbles until you reconnect.
 
+Both are reported to The Indie Stone in one
+[bug report](https://theindiestone.com/forums/topic/104055-42222-mp-another-players-chat-bubbles-stop-showing/), with a
+suggested fix.
+
 ## The fix
 
 Lua can't touch the cache, so `StaleFix.lua` keeps a copy of it, following the same rules. `OnAddMessage` fires just

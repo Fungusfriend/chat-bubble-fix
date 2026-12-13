@@ -28,6 +28,8 @@ description=
 description=[h2]Technical Info and Testing[/h2]
 description=Admins never see the bug. The server keeps admins up to date on everyone, so their bubbles never go missing. Tested on a dedicated server with two players. Without the mod, the bubbles went missing: after the other player went invisible, after they teleported away and back, and after a few seconds of lag on the viewer's end. With the mod, they came back. Shouts came back too, both typed with /yell and called out with the Shout key. They also came back after the other player logged out and back in.
 description=
+description=The bug is in the game itself. It's reported to The Indie Stone: [url=https://theindiestone.com/forums/topic/104055-42222-mp-another-players-chat-bubbles-stop-showing/]bug report[/url].
+description=
 description=[h2]Known issues and limitations[/h2]
 description=[list]
 description=[*]Container icons in a message stay as text in a bubble the mod redraws. Item icons work.
