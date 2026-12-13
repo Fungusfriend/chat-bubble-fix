@@ -151,7 +151,7 @@ text, so an emoji or added word would break links to the entry.
   Lua can't clear or edit the cache (build 26486631): `RangeBasedChat` isn't exposed to Lua, `ChatBase` has no
   `Init()`, and the reflection functions only work in debug mode. The only way in is indirect: set the stale
   object's health below 0, so Java's `isDead()` check looks the speaker up again and replaces the entry.
-- **Reason:** Not recorded.
+- **Reason:** Other options are risky, and the existing solution, while not direct, is not costly.
 - **Rejected:** Marking the stale object dead in `OnAddMessage` and before `Say()`, keeping the redraw only for
   entries cached as null (Claude's recommendation); also marking it each tick, which would cover the sneeze and cough
   bubbles Java draws with `Say()` but risks a null pointer error in vanilla code if the live object is gone when the
@@ -164,7 +164,8 @@ text, so an emoji or added word would break links to the entry.
 - **Decision:** The mod's `icon=` is Vectors Market's three chat bubbles icon from Flaticon, credited on the Workshop
   page ("Mod icon made by Vectors Market from www.flaticon.com"). The icon isn't covered by the GPL; the README says
   so. It ships as `common/chatbubblefix_icon.png`, resized to 32×32, as pz-tools' `WORKSHOP-PAGE.md` advises.
-- **Reason:** Not recorded.
+- **Reason:** The icon clearly individualizes the mod with a small, colorful image and hints at its purpose with the
+  multiple chat bubbles.
 - **Rejected:** Not recorded.
 - **By:** Fungusfriend
 
