@@ -1,5 +1,7 @@
 name=Chat Bubble Fix
 id=ChatBubbleFix
-description=Fixes other players' chat bubbles disappearing in multiplayer after they teleport, lag out briefly, or leave your area and come back. Client-side code; in multiplayer the server must have it too.
-versionMin=42.0.0
-modversion=0.1.0
+description=Fixes other players' chat bubbles disappearing in multiplayer after they teleport, go invisible, or leave your area and come back, or after your own game lags for a few seconds. Client-side code; in multiplayer the server must have it too.
+author=Fungusfriend
+url=https://github.com/Fungusfriend/chat-bubble-fix
+versionMin=42.0
+modversion=0.1.1
