@@ -14,14 +14,15 @@ How versions work:
 - A release ships the version `modversion=` has by then (the first release is 1.0.0). It adds an entry here, headed
   `## X.Y.Z (Month Day, Year)`, and tags the released commit `vX.Y.Z` in Git.
   The entry covers everything since the last release, written for players, so it can be pasted into the upload's
-  change notes.
+  change notes. Its text starts with the version too (`vX.Y.Z - <summary>`), since Steam heads each change note with
+  the date, not the version.
 
 The full rules and release steps are in pz-tools'
 [PZ-NOTES.md](https://github.com/Fungusfriend/pz-tools/blob/main/docs/PZ-NOTES.md#house-rules-fungusfriend).
 
 ## 1.0.0 (December 13, 2026)
 
-First release.
+v1.0.0 - First release.
 
 - In multiplayer, brings back other players' chat bubbles that stop showing after they teleport, go invisible, leave
   your area and come back, or log out and back in, or after your own game freezes or lags for a few seconds. Works for
