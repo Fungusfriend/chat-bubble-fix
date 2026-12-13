@@ -15,7 +15,7 @@ How versions work:
   `## X.Y.Z (Month Day, Year)`, and tags the released commit `vX.Y.Z` in Git.
   The entry covers everything since the last release, written for players, so it can be pasted into the upload's
   change notes. Its text starts with the version too (`vX.Y.Z - <summary>`), since Steam heads each change note with
-  the date, not the version.
+  the date, not the version, and each paragraph and bullet is one unwrapped line, so it pastes without broken words.
 
 The full rules and release steps are in pz-tools'
 [PZ-NOTES.md](https://github.com/Fungusfriend/pz-tools/blob/main/docs/PZ-NOTES.md#house-rules-fungusfriend).
@@ -24,12 +24,7 @@ The full rules and release steps are in pz-tools'
 
 v1.0.0 - First release.
 
-- In multiplayer, brings back other players' chat bubbles that stop showing after they teleport, go invisible, leave
-  your area and come back, or log out and back in, or after your own game freezes or lags for a few seconds. Works for
-  talking and for shouts, both typed with /yell and called out with the Shout key.
-- Repaired bubbles look like vanilla's: same colors, item icons, font and range (30 tiles for talking, 60 for
-  shouts). The mod only steps in when vanilla's bubble would be lost, so you never get two.
-- Works with chat mods. It leaves bubbles alone when a mod such as Total Immersive Chat System draws its own, and
-  repairs the bubbles and typing dots that mods such as RPChat draw with the game's Say function.
-- Sandbox option "Log repaired bubbles" (default off): each player's game writes a line to its console.txt for
-  every bubble it brings back. For testing; leave it off on a busy server.
+- In multiplayer, brings back other players' chat bubbles that stop showing after they teleport, go invisible, leave your area and come back, or log out and back in, or after your own game freezes or lags for a few seconds. Works for talking and for shouts, both typed with /yell and called out with the Shout key.
+- Repaired bubbles look like vanilla's: same colors, item icons, font and range (30 tiles for talking, 60 for shouts). The mod only steps in when vanilla's bubble would be lost, so you never get two.
+- Works with chat mods. It leaves bubbles alone when a mod such as Total Immersive Chat System draws its own, and repairs the bubbles and typing dots that mods such as RPChat draw with the game's Say function.
+- Sandbox option "Log repaired bubbles" (default off): each player's game writes a line to its console.txt for every bubble it brings back. For testing; leave it off on a busy server.
