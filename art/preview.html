@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 Fungusfriend
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  Source of the Workshop thumbnail, preview.png (512x512). Render it with art/render-preview.ps1.
+  The font, Bitcount Grid Double by Petr van Blokland (SIL Open Font License), loads from Google Fonts, so rendering
+  needs internet access. Colors match the mod icon's three bubbles.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat Bubble Fix preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double:slnt,wght,CRSV,ELSH,ELXP@-8..0,100..900,0..1,0..100,0..100&display=block">
+<style>
+  :root {
+    /* Font axes: wght 100-900, slnt -8-0, CRSV 0-1 (cursive forms), ELSH 0-100 (dot shape), ELXP 0-100 (dot spread). */
+    --wght: 400;
+    --slnt: 0;
+    --crsv: 0;
+    --elsh: 0;
+    --elxp: 0;
+
+    --background: #1f2430;
+    --coral: #f47160;
+    --yellow: #fece5b;
+    --teal: #66c6b9;
+  }
+  html, body {
+    margin: 0;
+    width: 512px;
+    height: 512px;
+    overflow: hidden;
+    background: var(--background);
+  }
+  .logo {
+    box-sizing: border-box;
+    width: 512px;
+    height: 512px;
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-family: "Bitcount Grid Double", monospace;
+    font-variation-settings: "wght" var(--wght), "slnt" var(--slnt), "CRSV" var(--crsv),
+                             "ELSH" var(--elsh), "ELXP" var(--elxp);
+    font-size: 126px;
+    line-height: 1.05;
+    letter-spacing: 0;
+  }
+  .logo span { display: block; white-space: nowrap; text-align: center; }
+  .chat { color: var(--coral); }
+  .bubble { color: var(--yellow); }
+  .fix { color: var(--teal); }
+</style>
+</head>
+<body>
+<div class="logo" aria-label="Chat Bubble Fix">
+  <span class="chat">Chat</span>
+  <span class="bubble">Bubble</span>
+  <span class="fix">Fix</span>
+</div>
+</body>
+</html>
