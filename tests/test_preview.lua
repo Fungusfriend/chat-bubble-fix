@@ -3,7 +3,7 @@
 
 -- Checks the Workshop thumbnail, preview.png at the repo root, against what the game's uploader accepts
 -- (SteamWorkshopItem.validatePreviewImage, build 26486631): a PNG, square, exactly 256x256 or 512x512, at most
--- 1,024,000 bytes. It's made from art/preview.html by art/render-preview.ps1. Run tests/run-tests.ps1.
+-- 1,024,000 bytes. It's made from art/preview.html by pz-tools' scripts\Export-PzPreview.ps1. Run tests/run-tests.ps1.
 local repo = (arg[0]:gsub("\\", "/"):match("^(.*)/tests/[^/]+$")) or "."
 local path = repo .. "/preview.png"
 
