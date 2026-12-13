@@ -30,5 +30,5 @@ First release.
   shouts). The mod only steps in when vanilla's bubble would be lost, so you never get two.
 - Works with chat mods. It leaves bubbles alone when a mod such as Total Immersive Chat System draws its own, and
   repairs the bubbles and typing dots that mods such as RPChat draw with the game's Say function.
-- New sandbox option "Log repaired bubbles" (default off): each player's game writes a line to its console.txt for
+- Sandbox option "Log repaired bubbles" (default off): each player's game writes a line to its console.txt for
   every bubble it brings back. For testing; leave it off on a busy server.
