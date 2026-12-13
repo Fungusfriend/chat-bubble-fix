@@ -19,4 +19,16 @@ How versions work:
 The full rules and release steps are in pz-tools'
 [PZ-NOTES.md](https://github.com/Fungusfriend/pz-tools/blob/main/docs/PZ-NOTES.md#house-rules-fungusfriend).
 
-No releases yet: the mod isn't on the Workshop. Its first upload will be version 1.0.0.
+## 1.0.0 (December 13, 2026)
+
+First release.
+
+- In multiplayer, brings back other players' chat bubbles that stop showing after they teleport, go invisible, leave
+  your area and come back, or log out and back in, or after your own game freezes or lags for a few seconds. Works for
+  talking and for shouts, both typed with /yell and called out with the Shout key.
+- Repaired bubbles look like vanilla's: same colors, item icons, font and range (30 tiles for talking, 60 for
+  shouts). The mod only steps in when vanilla's bubble would be lost, so you never get two.
+- Works with chat mods. It leaves bubbles alone when a mod such as Total Immersive Chat System draws its own, and
+  repairs the bubbles and typing dots that mods such as RPChat draw with the game's Say function.
+- New sandbox option "Log repaired bubbles" (default off): each player's game writes a line to its console.txt for
+  every bubble it brings back. For testing; leave it off on a busy server.
