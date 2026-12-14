@@ -74,6 +74,12 @@ Bubbles your mod draws with `player:Say(text)` are repaired without any change t
 | `SayHook.lua` | Wraps `IsoPlayer:Say` so bubbles drawn with `Say()` are repaired too. |
 | `media/sandbox-options.txt` | The "Log repaired bubbles" sandbox option (`SandboxVars.ChatBubbleFix.LogRedraws`), with its English text in `media/lua/shared/Translate/EN/Sandbox.json`. |
 
+## Versions
+
+The Workshop item changes only when a version is released. Each release is tagged `vX.Y.Z` and listed under
+[Releases](https://github.com/Fungusfriend/chat-bubble-fix/releases), with its notes in [CHANGELOG.md](CHANGELOG.md).
+`main` can have changes that aren't released yet.
+
 ## Testing
 
 See [TESTING.md](TESTING.md). Offline tests: `.\tests\run-tests.ps1` (needs LuaJIT).
