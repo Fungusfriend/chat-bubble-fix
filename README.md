@@ -87,7 +87,7 @@ See [TESTING.md](TESTING.md). Offline tests: `.\tests\run-tests.ps1` (needs LuaJ
 ## Contributing
 
 Bug reports, fixes and translations are welcome: see the shared
-[contributing guide](https://github.com/Fungusfriend/pz-tools/blob/main/CONTRIBUTING.md) in pz-tools.
+[contributing guide](https://github.com/Fungusfriend/.github/blob/main/CONTRIBUTING.md).
 
 ## License
 
