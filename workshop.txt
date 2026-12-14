@@ -42,8 +42,11 @@ description=[h2]Credits[/h2]
 description=Mod icon made by [url=https://www.flaticon.com/authors/vectors-market]Vectors Market[/url] from [url=http://www.flaticon.com/]www.flaticon.com[/url]
 description=Preview image and poster font: [url=https://fonts.google.com/specimen/Bitcount+Grid+Double]Bitcount Grid Double[/url] by Petr van Blokland (SIL Open Font License)
 description=
+description=[h2]Bug reports and ideas[/h2]
+description=Please [url=https://github.com/Fungusfriend/chat-bubble-fix/issues/new/choose]open an issue on GitHub[/url] for bugs and feature ideas (a free GitHub account is needed). The bug report form asks for what I need to fix it. I read the comments here too, but they're easy to miss.
+description=
 description=[h2]Source[/h2]
-description=Source code, bug reports and details of how it works: [url=https://github.com/Fungusfriend/chat-bubble-fix]GitHub[/url]
+description=Source code and details of how it works: [url=https://github.com/Fungusfriend/chat-bubble-fix]GitHub[/url]
 description=License: GPL-3.0-or-later, except Text.lua, which is ported from the game's own code and stays The Indie Stone's, and the mod icon, which is Vectors Market's (see Credits).
 description=
 description=[h2]AI disclosure[/h2]
