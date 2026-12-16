@@ -73,8 +73,10 @@ function Bubbles.show(target, text, opts)
     local player = Bubbles.getLivePlayer(username)
     if player == nil then return false end
 
-    local fmt = opts.format or "say"
-    if type(fmt) == "string" then fmt = Bubbles.FORMATS[fmt] or Bubbles.FORMATS.say end
+    local fmt = opts.format
+    if fmt == nil or type(fmt) == "string" then
+        fmt = Bubbles.FORMATS[fmt or "say"] or Bubbles.FORMATS.say
+    end
 
     local line = opts.raw and (text or "") or ChatBubbleFix.Text.parseForBubble(text)
 
