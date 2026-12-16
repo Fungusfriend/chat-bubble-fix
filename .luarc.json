@@ -1,0 +1,18 @@
+{
+    "runtime.version": "Lua 5.1",
+    "diagnostics.globals": [
+        "__classmetatables",
+        "Colors",
+        "Events",
+        "getNumActivePlayers",
+        "getPlayerFromUsername",
+        "getScriptManager",
+        "getSpecificPlayer",
+        "getTexture",
+        "isClient",
+        "isDebugEnabled",
+        "IsoPlayer",
+        "SandboxVars",
+        "UIFont"
+    ]
+}
