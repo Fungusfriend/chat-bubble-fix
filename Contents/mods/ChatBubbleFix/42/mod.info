@@ -1,9 +1,9 @@
 name=Chat Bubble Fix
 id=ChatBubbleFix
-description=Fixes other players' chat bubbles disappearing in multiplayer after they teleport, go invisible, or leave your area and come back, or after your own game lags for a few seconds.
+description=Redraws chat bubbles when they would be missing. It's a fix for a bug in vanilla that causes bubbles to stop showing above other players' heads when they're unloaded and reloaded. Without this mod, the bubbles remain gone until you reconnect.
 author=Fungusfriend
 url=https://github.com/Fungusfriend/chat-bubble-fix
 poster=chatbubblefix_poster.png
 icon=chatbubblefix_icon.png
 versionMin=42.0
-modversion=1.0.0
+modversion=1.1.0

@@ -1,9 +1,0 @@
-VERSION = 1,
-
-option ChatBubbleFix.LogRedraws
-{
-    type = boolean,
-    default = false,
-    page = ChatBubbleFix,
-    translation = ChatBubbleFix_LogRedraws,
-}

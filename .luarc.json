@@ -12,7 +12,7 @@
         "isClient",
         "isDebugEnabled",
         "IsoPlayer",
-        "SandboxVars",
+        "PZAPI",
         "UIFont"
     ]
 }
