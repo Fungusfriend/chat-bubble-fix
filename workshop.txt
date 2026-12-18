@@ -1,7 +1,7 @@
 version=1
 id=3855688473
 title=Chat Bubble Fix
-description=This mod redraws chat bubbles when they would be missing. It's a fix for a bug in vanilla that causes bubbles to stop showing above other players' heads when they're unloaded and reloaded. Without this mod, the bubbles remain gone until you reconnect.
+description=Redraws chat bubbles when they would be missing. It's a fix for a bug in vanilla that causes bubbles to stop showing above other players' heads when they're unloaded and reloaded. Without this mod, the bubbles remain gone until you reconnect.
 description=
 description=I reported the bug to The Indie Stone: [url=https://theindiestone.com/forums/topic/104055-42222-mp-another-players-chat-bubbles-stop-showing/]bug report[/url].
 description=

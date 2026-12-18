@@ -1,6 +1,6 @@
 name=Chat Bubble Fix
 id=ChatBubbleFix
-description=This mod redraws chat bubbles when they would be missing. It's a fix for a bug in vanilla that causes bubbles to stop showing above other players' heads when they're unloaded and reloaded. Without this mod, the bubbles remain gone until you reconnect.
+description=Redraws chat bubbles when they would be missing. It's a fix for a bug in vanilla that causes bubbles to stop showing above other players' heads when they're unloaded and reloaded. Without this mod, the bubbles remain gone until you reconnect.
 author=Fungusfriend
 url=https://github.com/Fungusfriend/chat-bubble-fix
 poster=chatbubblefix_poster.png
