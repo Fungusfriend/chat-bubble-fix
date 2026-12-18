@@ -25,8 +25,27 @@ end
 getTexture = function(n) if n == "Item_NoTex" then return nil end return {} end
 -- Client B (an ordinary player) runs without -debug, so test with debug mode off.
 isDebugEnabled = function() return false end
--- The game fills SandboxVars with each option's default: "Log repaired bubbles" is off.
-SandboxVars = { ChatBubbleFix = { LogRedraws = false } }
+-- Options > Mods (client/PZAPI/ModOptions.lua, build 27379912): pages by id, tick boxes holding their value. The
+-- game sets a saved value when it builds the options screen; tests set option.value directly.
+local function newModOptions()
+    local api = { Dict = {}, created = 0 }
+    function api:create(id, name)
+        local page = { modOptionsID = id, name = name, dict = {} }
+        function page:addTickBox(optId, optName, value, tooltip)
+            local o = { type = "tickbox", id = optId, name = optName, value = value, tooltip = tooltip }
+            o.getValue = function(s) return s.value end
+            self.dict[optId] = o
+            return o
+        end
+        function page:getOption(optId) return self.dict[optId] end
+        self.Dict[id] = page
+        self.created = self.created + 1
+        return page
+    end
+    function api:getOptions(id) return self.Dict[id] end
+    return api
+end
+PZAPI = { ModOptions = newModOptions() }
 local printed = {}
 local realPrint = print
 print = function(s) printed[#printed + 1] = s; realPrint(s) end
@@ -152,25 +171,42 @@ eq("redraw not logged by default", modLines(printedBefore), 0)
 eq("redraw on live object", drawn[1] and drawn[1].obj == bob2, true)
 eq("redraw parsed", drawn[1] and drawn[1].line, "[col=255,0,0]after")
 eq("say range", drawn[1] and drawn[1].args[5], 30)
-SandboxVars.ChatBubbleFix.LogRedraws = true
+-- The "Log repaired bubbles" tick box on the Chat Bubble Fix page of Options > Mods.
+local page = PZAPI.ModOptions:getOptions("ChatBubbleFix")
+local logOption = page and page:getOption("LogRedraws")
+eq("options page added", page ~= nil, true)
+eq("options page title", page and page.name, "UI_ChatBubbleFix_Options")
+eq("tick box name", logOption and logOption.name, "UI_ChatBubbleFix_LogRedraws")
+eq("tick box tooltip", logOption and logOption.tooltip, "UI_ChatBubbleFix_LogRedraws_tooltip")
+eq("tick box off by default", logOption and logOption.value, false)
+logOption.value = true
 printedBefore = #printed
 fire(msg("bob", "shout!", "shout"), 0);    eq("still stale, shout redraw", #drawn, 2)
-eq("redraw logged with the sandbox option", printed[printedBefore + 1],
+eq("redraw logged with the option ticked", printed[printedBefore + 1],
    "[ChatBubbleFix] redrawing shout bubble from bob: cached player is stale")
-eq("sandbox option: one line per redraw", modLines(printedBefore), 1)
--- The switch itself: the sandbox option, or debug mode.
-SandboxVars.ChatBubbleFix.LogRedraws = false
+eq("option ticked: one line per redraw", modLines(printedBefore), 1)
+-- The switch itself: the tick box, or debug mode.
+logOption.value = false
 eq("option off: no redraw log", ChatBubbleFix.logRedraws(), false)
 isDebugEnabled = function() return true end
 eq("debug mode: redraw log", ChatBubbleFix.logRedraws(), true)
 isDebugEnabled = function() return false end
-local savedVars = SandboxVars
-SandboxVars = nil
-eq("no SandboxVars: no redraw log, no error", ChatBubbleFix.logRedraws(), false)
-SandboxVars = {}
-eq("no ChatBubbleFix page: no redraw log, no error", ChatBubbleFix.logRedraws(), false)
-SandboxVars = savedVars
-SandboxVars.ChatBubbleFix.LogRedraws = true
+-- Lua reloaded without the game's own files: the page is reused, not added twice, and keeps the player's value.
+logOption.value = true
+eq("reinstall: options available", ChatBubbleFix.Options.install(), true)
+eq("reinstall: no second page", PZAPI.ModOptions.created, 1)
+eq("reinstall: value kept", ChatBubbleFix.logRedraws(), true)
+-- No Options > Mods (the API gone in a game update): no redraw log, no error, one console line.
+local savedApi = PZAPI
+PZAPI = nil
+printedBefore = #printed
+eq("no PZAPI: install returns false", ChatBubbleFix.Options.install(), false)
+eq("no PZAPI: says the option is missing", printed[printedBefore + 1] ~= nil
+   and printed[printedBefore + 1]:find("option is missing", 1, true) ~= nil, true)
+eq("no PZAPI: no redraw log, no error", ChatBubbleFix.logRedraws(), false)
+PZAPI = savedApi
+eq("API back: install returns true", ChatBubbleFix.Options.install(), true)
+eq("API back: option ticked again", ChatBubbleFix.logRedraws(), true)
 eq("shout range", drawn[2].args[5], 60)
 eq("shout bbcode off", drawn[2].args[7], false)
 fire(msg("me", "mine"), 0);                eq("local author ignored", #drawn, 2)

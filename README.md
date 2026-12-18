@@ -1,7 +1,7 @@
 # Chat Bubble Fix
 
 Project Zomboid (Build 42) client mod. Fixes other players' chat bubbles disappearing in multiplayer after they teleport,
-go invisible or leave your area and come back, or after your own game freezes or lags for a few seconds.
+go invisible, or leave your area and come back, or after your own game freezes or lags for a few seconds.
 
 ## The bug
 
@@ -67,12 +67,12 @@ Bubbles your mod draws with `player:Say(text)` are repaired without any change t
 
 | File | What it does |
 |---|---|
-| `Core.lua` | Namespace, `enabled` flag, logging (`info` always; `log` only with `-debug`). `logRedraws()`: whether to log each repaired bubble (the "Log repaired bubbles" sandbox option, default off, or `-debug`). |
+| `Core.lua` | Namespace, `enabled` flag, logging (`info` always; `log` only with `-debug`). `logRedraws()`: whether to log each repaired bubble (the player's "Log repaired bubbles" option, default off, or `-debug`). |
 | `Text.lua` | Port of `ChatUtility.parseStringForChatBubble` and `RangeBasedChat.selectFont`. |
 | `Bubbles.lua` | Vanilla say/shout bubble settings, live player lookup, `show()`. |
 | `StaleFix.lua` | Copy of the Java cache and the repair, a tick after `OnAddMessage` or `Say()`. |
 | `SayHook.lua` | Wraps `IsoPlayer:Say` so bubbles drawn with `Say()` are repaired too. |
-| `media/sandbox-options.txt` | The "Log repaired bubbles" sandbox option (`SandboxVars.ChatBubbleFix.LogRedraws`), with its English text in `media/lua/shared/Translate/EN/Sandbox.json`. |
+| `Options.lua` | The Chat Bubble Fix page in Options > Mods, with the "Log repaired bubbles" tick box. Each player sets it for their own game; its English text is in `media/lua/shared/Translate/EN/UI.json`. |
 
 ## Versions
 

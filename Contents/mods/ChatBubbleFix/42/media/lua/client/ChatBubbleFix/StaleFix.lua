@@ -34,6 +34,7 @@
 -- which can cost repairs for that speaker until their object is replaced again, but never draws a second bubble.
 
 require "ChatBubbleFix/Core"
+require "ChatBubbleFix/Options"
 require "ChatBubbleFix/Bubbles"
 
 local Bubbles = ChatBubbleFix.Bubbles

@@ -1,34 +1,36 @@
 version=1
 id=3855688473
 title=Chat Bubble Fix
-description=In multiplayer, another player's chat bubbles can stop showing above their head after they teleport, go invisible or leave your area and come back, or after your own game freezes or lags for a few seconds. Their messages still reach the chat window, but the bubbles stay gone until you reconnect. This mod puts the bubbles back.
+description=This mod redraws chat bubbles when they would be missing. It's a fix for a bug in vanilla that causes bubbles to stop showing above other players' heads when they're unloaded and reloaded. Without this mod, the bubbles remain gone until you reconnect.
+description=
+description=I reported the bug to The Indie Stone: [url=https://theindiestone.com/forums/topic/104055-42222-mp-another-players-chat-bubbles-stop-showing/]bug report[/url].
 description=
 description=[h2]Features[/h2]
 description=[list]
-description=[*][b]Missing bubbles come back[/b]: when the game would lose another player's bubble, the mod draws it on that player, with vanilla's colors, item icons and font, at vanilla's range (30 tiles for talking, 60 for shouts).
-description=[*][b]Only steps in when needed[/b]: otherwise vanilla draws the bubble as usual, so you never get two.
-description=[*][b]Log repaired bubbles[/b] (sandbox option, set by the server admin, default off): each player's game writes a line to its console.txt for every bubble it brings back. For testing; leave it off on a busy server.
+description=[*][b]Missing bubbles come back.[/b] When the game would lose another player's bubble, the mod draws it on that player using the same rendering as vanilla.
+description=[*][b]Only steps in when needed.[/b] When it's not, vanilla draws the bubble as usual, so you never get two.
 description=[/list]
 description=
 description=[h2]Bonus features[/h2]
 description=[list]
-description=[*]Also fixes a rarer case: a player whose first message reaches you before their character does never gets bubbles until you reconnect.
-description=[*]For modders: ChatBubbleFix.Bubbles.show(usernameOrPlayer, text, opts) draws a bubble on the player object your client has now, so your mod doesn't hit the same bug.
+description=[*]Also fixes a rarer case: if a player's first message reaches you before their character does, they never get bubbles until you reconnect. This can happen if they're invisible when you receive their first message.
+description=[*][b]Optional logging[/b] (Options > Mods > Chat Bubble Fix > Log repaired bubbles): your game writes a line to its console.txt for every bubble it brings back. For testing. It takes effect immediately. Off by default.
 description=[/list]
 description=
 description=[h2]Compatibility[/h2]
 description=[list]
 description=[*]Build 42.
-description=[*]Safe to add to or remove from an existing server. It saves nothing.
-description=[*]Doesn't replace any vanilla code. It wraps the game's Say() function (which mods use to show a bubble over a player), always running the original, and only draws a bubble when vanilla's would be lost. Other mods that wrap Say() work alongside it.
-description=[*]Works with chat mods that turn off vanilla's bubble and draw their own: it leaves those bubbles alone, so you never get two. Tested with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3366438318]Total Immersive Chat System[/url].
-description=[*]Also repairs bubbles that chat mods draw with the game's Say function. Tested with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3665391951]RPChat[/url], whose bubbles and typing dots go missing the same way without this mod.
+description=[*]Doesn't replace any vanilla code. It wraps the game's Say() function, and other mods that wrap Say() work alongside it.
+description=[*]Repairs bubbles other mods draw by calling Say(). Tested with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3665391951]RPChat[/url], whose bubbles and typing indicator would be lost without this mod.
+description=[*]Plays nice with chat mods that turn off vanilla's bubble and draw their own: it leaves those bubbles alone, so you never get two. Tested with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3366438318]Total Immersive Chat System[/url] (though TICS doesn't need this mod).
 description=[/list]
 description=
-description=[h2]Technical Info and Testing[/h2]
-description=Admins never see the bug. The server keeps admins up to date on everyone, so their bubbles never go missing. Tested on a dedicated server with two players. Without the mod, the bubbles went missing: after the other player went invisible, after they teleported away and back, and after a few seconds of lag on the viewer's end. With the mod, they came back. Shouts came back too, both typed with /yell and called out with the Shout key. They also came back after the other player logged out and back in.
-description=
-description=The bug is in the game itself. It's reported to The Indie Stone: [url=https://theindiestone.com/forums/topic/104055-42222-mp-another-players-chat-bubbles-stop-showing/]bug report[/url].
+description=[h2]Technical info[/h2]
+description=[list]
+description=[*]Safe to add to or remove from an existing server. It adds nothing to the save.
+description=[*]Admins never see the bug. The server keeps admins up to date on everyone, so they can always see other players' bubbles.
+description=[*]For modders: ChatBubbleFix.Bubbles.show(usernameOrPlayer, text, opts) draws on the player object your client has now, without going through the game's cache, so it doesn't rely on this mod's repair. Use that for more reliable chat bubbles, and fall back to Say() if it doesn't exist.
+description=[/list]
 description=
 description=[h2]Known issues and limitations[/h2]
 description=[list]
@@ -47,7 +49,11 @@ description=[url=https://github.com/Fungusfriend/chat-bubble-fix/issues/new/choo
 description=
 description=[h2]Source[/h2]
 description=Source code and details of how it works: [url=https://github.com/Fungusfriend/chat-bubble-fix]GitHub[/url]
-description=License: GPL-3.0-or-later, except Text.lua, which is ported from the game's own code and stays The Indie Stone's, and the mod icon, which is Vectors Market's (see Credits).
+description=License: GPL-3.0-or-later. Exceptions:
+description=[list]
+description=[*]Text.lua, which is ported from the game's own code and stays The Indie Stone's.
+description=[*]The mod icon, which is Vectors Market's (see Credits).
+description=[/list]
 description=
 description=[h2]AI disclosure[/h2]
 description=Assisted by Claude Opus 5.5. The AI reads PZ bytecode and writes code, docs, commits, and pull requests on my behalf. Everything it generates, I review. I test my mods thoroughly before upload. I'm an experienced software developer, and I ensure it applies good coding and security practices.

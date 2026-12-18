@@ -1,5 +1,0 @@
-{
-    "Sandbox_ChatBubbleFix": "Chat Bubble Fix",
-    "Sandbox_ChatBubbleFix_LogRedraws": "Log repaired bubbles",
-    "Sandbox_ChatBubbleFix_LogRedraws_tooltip": "Each player's game writes a line to its console.txt whenever it draws a chat bubble the game would have lost. For testing: on a busy server, or with a chat mod that shows typing indicators as bubbles, this can mean several lines a second."
-}

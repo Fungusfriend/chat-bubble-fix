@@ -169,8 +169,9 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** Not recorded.
 - **By:** Fungusfriend
 
-### Log repaired bubbles behind a sandbox option
+### ~~Log repaired bubbles behind a sandbox option~~
 
+- **Status:** ❌ Superseded 2026-12-17 by [Log repaired bubbles with a per-player mod option](#log-repaired-bubbles-with-a-per-player-mod-option)
 - **Date:** 2026-12-13
 - **Decision:** The redraw line is logged only when the "Log repaired bubbles" sandbox option
   (`SandboxVars.ChatBubbleFix.LogRedraws`) is on, default off, or in debug mode. `TESTING.md` turns it on for the
@@ -180,3 +181,19 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** A per-player tick box in Options > Mods (Claude's recommendation); debug mode only, which client B
   can't use as an ordinary player, so the test cases couldn't see the line. Both offered by Claude.
 - **By:** Fungusfriend, answering Claude's proposal
+
+### Log repaired bubbles with a per-player mod option
+
+- **Date:** 2026-12-17
+- **Decision:** The "Log repaired bubbles" setting moves from a sandbox option to a tick box on a Chat Bubble Fix
+  page in Options > Mods (`Options.lua`, `PZAPI.ModOptions`), default off, set by each player for their own game.
+  The sandbox option (`SandboxVars.ChatBubbleFix.LogRedraws`) is removed. Debug mode still logs every redraw.
+  The version goes to 1.1.0 (MINOR), although the house rules make removing a sandbox option MAJOR: the option only
+  controlled logging and was off by default, so removing it changes nothing players see.
+- **Reason:** A server admin has no good reason to turn logging on for every client. A player's own option lets the
+  author test on any server running the mod without disturbing anyone: it takes effect at once, while a sandbox
+  option takes two server restarts per test (on, then off), and a mod update only one. A sandbox option also fills
+  every player's log while it's on, not just the tester's. The options page also shows players that the mod is
+  installed.
+- **Rejected:** Keeping the sandbox option, for the reasons above.
+- **By:** Fungusfriend

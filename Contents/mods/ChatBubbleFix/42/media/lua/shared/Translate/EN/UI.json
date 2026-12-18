@@ -1,0 +1,5 @@
+{
+    "UI_ChatBubbleFix_Options": "Chat Bubble Fix",
+    "UI_ChatBubbleFix_LogRedraws": "Log repaired bubbles",
+    "UI_ChatBubbleFix_LogRedraws_tooltip": "Your game writes a line to its console.txt whenever it draws a chat bubble the game would have lost. Only your own game logs. For testing: on a busy server, or with a chat mod that shows typing indicators as bubbles, this can mean several lines a second."
+}
