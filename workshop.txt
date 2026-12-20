@@ -34,7 +34,6 @@ description=[/list]
 description=
 description=[h2]Known issues and limitations[/h2]
 description=[list]
-description=[*]Container icons in a message (like "*mailbox*") stay as text in a bubble the mod redraws. Item icons (like "*axe*") work.
 description=[*]Non-English text may get a slightly different font in a redrawn bubble.
 description=[*]Messages in a chat tab whose output is turned off can't be repaired.
 description=[*]Other players' sneeze and cough bubbles aren't repaired. The sound still plays as before.

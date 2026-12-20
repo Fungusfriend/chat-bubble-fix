@@ -20,6 +20,14 @@ How versions work:
 The full rules and release steps are in pz-tools'
 [PZ-NOTES.md](https://github.com/Fungusfriend/pz-tools/blob/main/docs/PZ-NOTES.md#house-rules-fungusfriend).
 
+## 1.1.3 (December 20, 2026)
+
+v1.1.3 - Repairs more missing bubbles, and the logging option is now each player's own.
+
+- If the first bubble you saw from a player was a sneeze or cough, their later bubbles are now repaired after they time out or log back in. Before, they could stay missing until that player timed out or logged in again.
+- "Log repaired bubbles" moved from the server's Sandbox options to Options > Mods > Chat Bubble Fix. Each player turns it on for their own game, and it takes effect at once. The Sandbox option is gone.
+- Tested on Build 42.23.
+
 ## 1.0.0 (December 13, 2026)
 
 v1.0.0 - First release.
