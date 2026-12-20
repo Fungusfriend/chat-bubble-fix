@@ -6,7 +6,7 @@
 
 ChatBubbleFix = ChatBubbleFix or {}
 
-ChatBubbleFix.VERSION = "1.1.0"   -- same as modversion= in mod.info (tests/test_modversion.lua checks)
+ChatBubbleFix.VERSION = "1.1.1"   -- same as modversion= in mod.info (tests/test_modversion.lua checks)
 
 -- Set to false from another mod to turn off the vanilla stale-bubble repair. The public helpers keep working.
 -- A chat mod that cancels vanilla's bubble (setOverHeadSpeech(false)) and draws its own doesn't need this: the

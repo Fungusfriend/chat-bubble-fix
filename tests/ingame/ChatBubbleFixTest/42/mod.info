@@ -1,0 +1,5 @@
+name=Chat Bubble Fix Test Helper
+id=ChatBubbleFixTest
+description=Test helper for Chat Bubble Fix's TESTING.md, for the dev profiles only. Never upload it. Makes the server cough or sneeze for a player on request.
+author=Fungusfriend
+versionMin=42.0

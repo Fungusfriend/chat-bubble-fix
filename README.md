@@ -82,7 +82,8 @@ The Workshop item changes only when a version is released. Each release is tagge
 
 ## Testing
 
-See [TESTING.md](TESTING.md). Offline tests: `.\tests\run-tests.ps1` (needs LuaJIT).
+See [TESTING.md](TESTING.md). Offline tests: `.\tests\run-tests.ps1` (needs LuaJIT). `tests\ingame\ChatBubbleFixTest`
+is a server-side test helper for the in-game cases: it isn't part of the mod and never ships.
 
 ## Contributing
 
