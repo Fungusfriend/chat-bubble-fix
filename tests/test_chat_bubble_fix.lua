@@ -76,9 +76,12 @@ local function mkPlayer(name)
     p.getUsername = function() return name end
     p.isDead = function() return p.dead end
     p.getSpeakColour = function() return mkColor({255, 255, 255}) end
+    -- ChatElement.addChatLine sets the say line only when a local player is in range (p.inRange; true unless set).
     p.addLineChatElement = function(self, line, ...)
         drawn[#drawn + 1] = { obj = self, line = line, args = { ... } }
+        if self.inRange ~= false then self.sayLine = line end
     end
+    p.getSayLine = function() return p.sayLine end
     p.allowConversation = true
     p.isAllowConversation = function() return p.allowConversation end
     p.zombie = false
@@ -86,13 +89,30 @@ local function mkPlayer(name)
     p.getLastSpokenLine = function() return p.lastSpoken end
     return p
 end
--- IsoPlayer's Lua method table. The game's Say: ProcessSay stores the line it drew as the last spoken line, for
--- the "default" tag (Java's own bubble draw isn't modelled: it goes to the cached object, never into `drawn`).
+-- The game's own bubble draw (RangeBasedChat.showInSpeechBubble, build 27379912), for a remote author: the cache
+-- binds the player found on the first message, looks a dead one up again, and is cleared by Init. The bubble goes to
+-- the cached object, never into `drawn`, and sets that object's say line to the parsed text when in range.
+local javaCache = {}
+local function javaShow(author, text)
+    if author == "me" then return end   -- the local player's bubbles go to their own chat element
+    if javaCache[author] == nil then javaCache[author] = players[author] or false end
+    local obj = javaCache[author]
+    if obj and obj.dead then
+        obj = players[author] or false
+        javaCache[author] = obj
+    end
+    if obj and obj.inRange ~= false then obj.sayLine = ChatBubbleFix.Text.parseForBubble(text) end
+end
+-- IsoPlayer's Lua method table. The game's Say: ProcessSay stores the line it drew as the last spoken line, and
+-- the "default" tag draws through the say chat's cache.
 local sayCalls = {}
 local function gameSay(self, ...)
-    sayCalls[#sayCalls + 1] = { obj = self, n = select("#", ...), args = { ... } }
-    if select("#", ...) == 1 and self.zombie then return end
-    if self.allowConversation then self.lastSpoken = "filtered:" .. tostring((...)) end
+    local n = select("#", ...)
+    sayCalls[#sayCalls + 1] = { obj = self, n = n, args = { ... } }
+    if n == 1 and self.zombie then return end
+    if not self.allowConversation then return end
+    self.lastSpoken = "filtered:" .. tostring((...))
+    if n == 1 or select(7, ...) == "default" then javaShow(self:getUsername(), self.lastSpoken) end
 end
 IsoPlayer = { class = "IsoPlayer.class" }
 local playerIndex = { Say = gameSay }
@@ -155,12 +175,23 @@ local function msg(author, text, kind, range)
         getText = function() return text end,
     }
 end
--- Java fires OnAddMessage, draws; the repair runs on the next tick.
-local function fire(m, tab)
+-- Java fires OnAddMessage, then draws the say or shout bubble unless a handler cancelled it.
+local function addMsg(m, tab)
     handlers.OnAddMessage(m, tab)
+    local kind = m.getChat():getType()
+    if m.isOverHeadSpeech() and (kind == "say" or kind == "shout") then javaShow(m.getAuthor(), m.getText()) end
+end
+-- The repair runs on the next tick.
+local function fire(m, tab)
+    addMsg(m, tab)
     handlers.OnTick()
 end
-handlers.OnChatWindowInit()
+-- Connecting: RangeBasedChat.Init() clears Java's cache, then OnChatWindowInit fires.
+local function init()
+    javaCache = {}
+    handlers.OnChatWindowInit()
+end
+init()
 
 fire(msg("bob", "first"), 0);              eq("first msg binds, no redraw", #drawn, 0)
 fire(msg("bob", "second"), 0);             eq("same object, no redraw", #drawn, 0)
@@ -222,7 +253,7 @@ players.carl = nil
 fire(msg("carl", "early"), 0);             eq("null cached, no draw", #drawn, 2)
 players.carl = mkPlayer("carl")
 fire(msg("carl", "later"), 0);             eq("null cached then live -> redraw", #drawn, 3)
-handlers.OnChatWindowInit()
+init()
 fire(msg("carl", "x"), 0);                 eq("reset rebinds", #drawn, 3)
 ChatBubbleFix.enabled = false
 players.carl = mkPlayer("carl")
@@ -230,7 +261,7 @@ fire(msg("carl", "y"), 0);                 eq("disabled flag", #drawn, 3)
 ChatBubbleFix.enabled = true
 
 -- Another chat mod cancels the bubble -------------------------------------------
-handlers.OnChatWindowInit()
+init()
 local before = #drawn
 local dan1 = mkPlayer("dan"); players.dan = dan1
 fire(msg("dan", "bind"), 0)
@@ -244,7 +275,7 @@ m = msg("dan", "cancelled before"); m.cancel()
 fire(m, 0);                                eq("cancelled before: no redraw", #drawn, before)
 fire(msg("dan", "not cancelled"), 0);      eq("still repairs uncancelled", #drawn, before + 1)
 -- A cancelled first message doesn't bind (Java cached nothing).
-handlers.OnChatWindowInit()
+init()
 before = #drawn
 local eve1 = mkPlayer("eve"); players.eve = eve1
 m = msg("eve", "cancelled first"); handlers.OnAddMessage(m, 0); m.cancel(); handlers.OnTick()
@@ -252,19 +283,87 @@ eq("cancelled first msg doesn't bind", ChatBubbleFix.StaleFix.getBound("eve"), n
 players.eve = mkPlayer("eve")
 fire(msg("eve", "first real"), 0);         eq("first real msg binds, no redraw", #drawn, before)
 -- Messages queued before Init are dropped.
-handlers.OnChatWindowInit()
+init()
 players.eve = mkPlayer("eve")
 handlers.OnAddMessage(msg("eve", "queued"), 0)
-handlers.OnChatWindowInit()
+init()
 handlers.OnTick()
 eq("queued before Init dropped", ChatBubbleFix.StaleFix.getBound("eve"), nil)
 -- Two messages in one tick: the first binds, the second sees the binding.
 local fay = mkPlayer("fay"); players.fay = fay
-handlers.OnAddMessage(msg("fay", "a"), 0)
-handlers.OnAddMessage(msg("fay", "b"), 0)
+addMsg(msg("fay", "a"), 0)
+addMsg(msg("fay", "b"), 0)
 handlers.OnTick()
 eq("same tick, no redraw", #drawn, before)
 eq("same tick binds", ChatBubbleFix.StaleFix.getBound("fay") == fay, true)
+
+-- The live player's say line: where Java drew ---------------------------------------
+-- A bubble Java draws by itself (a remote cough, SneezeCoughPacket -> Say) binds Java's cache without the repair
+-- seeing it (TESTING.md case 16).
+init()
+before = #drawn
+local kim1 = mkPlayer("kim"); players.kim = kim1
+javaShow("kim", "Cough!")
+local kim2 = mkPlayer("kim"); players.kim = kim2   -- timeout + rebuild before kim speaks
+printedBefore = #printed
+fire(msg("kim", "after cough"), 0)
+eq("cough first, then stale: redraw", #drawn, before + 1)
+eq("cough first: redraw on live object", drawn[#drawn].obj == kim2, true)
+eq("cough first: logged as stale", printed[printedBefore + 1],
+   "[ChatBubbleFix] redrawing say bubble from kim: cached player is stale")
+eq("cough first: copy marks another object", ChatBubbleFix.StaleFix.getBound("kim"), ChatBubbleFix.StaleFix.OTHER)
+fire(msg("kim", "again"), 0);              eq("cough first: next message redrawn too", #drawn, before + 2)
+fire(msg("kim", "again"), 0);              eq("same text again: copy decides, redraw", #drawn, before + 3)
+local kim3 = mkPlayer("kim"); players.kim = kim3
+kim1.dead = true                                    -- Java looks a dead entry up again
+fire(msg("kim", "respawned"), 0);          eq("Java rebinds the live player: no redraw", #drawn, before + 3)
+eq("copy follows Java to the live player", ChatBubbleFix.StaleFix.getBound("kim") == kim3, true)
+
+-- A cough, then the player speaks before any timeout: Java drew on the live player.
+init()
+before = #drawn
+local lou = mkPlayer("lou"); players.lou = lou
+javaShow("lou", "Cough!")
+fire(msg("lou", "hi"), 0);                 eq("cough then speech, same object: no redraw", #drawn, before)
+eq("cough then speech binds live", ChatBubbleFix.StaleFix.getBound("lou") == lou, true)
+
+-- Out of range: Java's draw doesn't set the say line, but the copy says Java holds the live player.
+local mo = mkPlayer("mo"); players.mo = mo
+fire(msg("mo", "near"), 0)
+mo.inRange = false
+printedBefore = #printed
+fire(msg("mo", "far"), 0);                 eq("out of range, good binding: no redraw", #drawn, before)
+eq("out of range: nothing logged", modLines(printedBefore), 0)
+mo.inRange = true
+
+-- The same text twice in a row: the say line can't show a new draw, so the copy decides.
+local ned1 = mkPlayer("ned"); players.ned = ned1
+fire(msg("ned", "same"), 0)
+fire(msg("ned", "same"), 0);               eq("same text, good binding: no redraw", #drawn, before)
+local ned2 = mkPlayer("ned"); players.ned = ned2
+fire(msg("ned", "same"), 0);               eq("same text, stale: redraw", #drawn, before + 1)
+fire(msg("ned", "same"), 0);               eq("same text, still stale: copy redraws", #drawn, before + 2)
+
+-- Two messages in one tick to a stale object: each is checked against the line before the next one.
+before = #drawn
+local pam1 = mkPlayer("pam"); players.pam = pam1
+fire(msg("pam", "bind"), 0)
+local pam2 = mkPlayer("pam"); players.pam = pam2
+addMsg(msg("pam", "one"), 0)
+addMsg(msg("pam", "two"), 0)
+handlers.OnTick()
+eq("same tick, stale: both redrawn", #drawn, before + 2)
+eq("same tick, stale: in order", drawn[#drawn - 1].line == "one" and drawn[#drawn].line == "two", true)
+
+-- The speaker's object replaced between the message and the tick: the noted line is for another object, so the
+-- copy decides.
+before = #drawn
+local quin1 = mkPlayer("quin"); players.quin = quin1
+fire(msg("quin", "bind"), 0)
+addMsg(msg("quin", "just before"), 0)
+local quin2 = mkPlayer("quin"); players.quin = quin2
+handlers.OnTick()
+eq("replaced within the tick: redraw on the new object", #drawn == before + 1 and drawn[#drawn].obj == quin2, true)
 
 -- Bubbles drawn with Say() (RPChat and other Lua mods) ------------------------------
 -- p:Say(...) in the game's Lua looks Say up in IsoPlayer's method table.
@@ -272,7 +371,7 @@ local function say(p, ...) playerIndex.Say(p, ...) end
 eq("Say wrapped", playerIndex.Say ~= gameSay, true)
 eq("install again keeps one wrapper", ChatBubbleFix.SayHook.install() and playerIndex.Say == ChatBubbleFix.SayHook.wrapper, true)
 
-handlers.OnChatWindowInit()
+init()
 before = #drawn
 local gus1 = mkPlayer("gus"); players.gus = gus1
 sayCalls = {}
@@ -317,13 +416,13 @@ ChatBubbleFix.enabled = false
 say(gus2, "off"); handlers.OnTick();          eq("disabled flag, Say", #drawn, before)
 ChatBubbleFix.enabled = true
 -- Not allowed to talk: Java returns before the cache, so the first Say doesn't bind.
-handlers.OnChatWindowInit()
+init()
 local hal = mkPlayer("hal"); players.hal = hal; hal.allowConversation = false
 say(hal, "silent"); handlers.OnTick()
 eq("conversation off doesn't bind", ChatBubbleFix.StaleFix.getBound("hal"), nil)
 
 -- RPChat: cancels the vanilla say bubble, then draws its own with Say() on the live object.
-handlers.OnChatWindowInit()
+init()
 before = #drawn
 local ida1 = mkPlayer("ida"); players.ida = ida1
 local function rpSay(p, text)

@@ -197,3 +197,20 @@ text, so an emoji or added word would break links to the entry.
   installed.
 - **Rejected:** Keeping the sandbox option, for the reasons above.
 - **By:** Fungusfriend
+
+### Check the live player's say line before trusting the copy of the cache
+
+- **Date:** 2026-12-20
+- **Decision:** The repair decides whether to redraw a bubble by checking where Java drew it, not only by its copy of
+  Java's cache. Just before Java draws (`OnAddMessage`, or `SayHook.lua` before the original `Say()`), it notes the
+  live player's say line, and on the next tick checks whether Java's draw changed it: `ChatElement.addChatLine` sets
+  the say line of the object it draws on, when a local player is in range (build 27379912). Unchanged means the bubble
+  went to another object, so it's redrawn on the live player. The copy is kept for the cases the line can't tell
+  apart: the same text twice in a row, and out of range, where an unchanged line with the copy holding the live
+  player isn't redrawn. Version 1.1.2 (PATCH, a bug fix).
+- **Reason:** The copy misses bindings Java makes by itself: when a remote player's cough or sneeze (drawn by Java
+  with `Say()`) was their first bubble since you connected, and their object was then replaced, their bubbles went
+  unrepaired until the next replacement (`TESTING.md` case 16, run 2026-12-19). That may also be why one player's
+  bubbles kept going missing on the author's server.
+- **Rejected:** Not recorded.
+- **By:** Fungusfriend

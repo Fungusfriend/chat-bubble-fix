@@ -10,8 +10,9 @@
   `Bubbles.FORMATS` copies `SayChat`/`ShoutChat.getDefaultSettings`. After a game update, diff those Java classes in the
   bytecode dump and update the port, and fungal-rp-chat's copy (`BubbleText.lua`, `Bubbles.FORMATS`) with it.
 - After a game update, also check whether vanilla still loses the bubbles (`StaleFix.lua` header), and that
-  `RangeBasedChat.showMessage` still skips a message whose `isOverHeadSpeech()` is false. If vanilla fixed the bug,
-  the fix is retired, not kept. Also re-check the `Say()` path `SayHook.lua` mirrors: `IsoGameCharacter.Say` and
+  `RangeBasedChat.showMessage` still skips a message whose `isOverHeadSpeech()` is false, and that
+  `ChatElement.addChatLine` still sets the say line of the object it draws on (the repair checks it). If vanilla fixed
+  the bug, the fix is retired, not kept. Also re-check the `Say()` path `SayHook.lua` mirrors: `IsoGameCharacter.Say` and
   `ProcessSay` (zombie and `allowConversation` checks, which tags reach `ChatManager.showInfoMessage`), and that
   info messages still skip `OnAddMessage` (`ChatBase.showMessage`).
 - License: GPL-3.0-or-later, except `Text.lua` (ported game code, The Indie Stone's; see README License). New code
