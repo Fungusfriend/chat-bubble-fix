@@ -6,7 +6,8 @@
 --
 -- The wrapper always calls the original Say with the same arguments. It only looks at the call before and after,
 -- inside pcall, so an error here never breaks a Say call. Java calling Say itself doesn't pass through here.
--- Checked against build 26486631 (IsoGameCharacter.Say / ProcessSay, ChatManager.showInfoMessage).
+-- Checked against build 26486631, and again against 27379912 (IsoGameCharacter.Say / ProcessSay,
+-- ChatManager.showInfoMessage, RangeBasedChat.showInSpeechBubble, ChatElement.addChatLine).
 
 require "ChatBubbleFix/Core"
 require "ChatBubbleFix/StaleFix"
@@ -34,9 +35,10 @@ function SayHook.speaker(player, ...)
     return player:getUsername()
 end
 
--- ProcessSay stores the line it drew (after the profanity filter) as the speaker's last spoken line.
-local function queue(player, author, line)
-    ChatBubbleFix.StaleFix.queueSay(author, player:getLastSpokenLine() or line)
+-- ProcessSay stores the line it drew (after the profanity filter) as the speaker's last spoken line. `live` and
+-- `before` are the live player and their say line from just before the original Say ran.
+local function queue(player, author, line, live, before)
+    ChatBubbleFix.StaleFix.queueSay(author, player:getLastSpokenLine() or line, live, before)
 end
 
 local warned = false
@@ -61,8 +63,14 @@ function SayHook.install()
         local ok, author = pcall(SayHook.speaker, self, ...)
         if not ok then warn(author) end
         if not ok or author == nil then return original(self, ...) end
+        -- The live player's say line before Java draws, so the repair can tell where the bubble went.
+        local okSeen, live, before = pcall(ChatBubbleFix.StaleFix.observe, author)
+        if not okSeen then
+            warn(live)
+            live, before = nil, nil
+        end
         original(self, ...)   -- returns nothing
-        local okQueue, err = pcall(queue, self, author, (...))
+        local okQueue, err = pcall(queue, self, author, (...), live, before)
         if not okQueue then warn(err) end
     end
     index.Say = SayHook.wrapper

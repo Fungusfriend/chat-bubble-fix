@@ -25,10 +25,17 @@ suggested fix.
 
 ## The fix
 
-Lua can't touch the cache, so `StaleFix.lua` keeps a copy of it, following the same rules. `OnAddMessage` fires just
-before the Java code draws the bubble; the fix queues the message there and checks it on the next tick, once every
-other `OnAddMessage` handler has run. If the cache pointed at a different object than the one the client has now, it
-draws the bubble on the live player with vanilla's markup and settings. When the cache is right, it does nothing.
+Lua can't touch the cache, so `StaleFix.lua` checks where each bubble went. `OnAddMessage` fires just before the Java
+code draws the bubble; the fix notes the speaker's say line on the player object the client has now, queues the
+message, and checks it on the next tick, once every other `OnAddMessage` handler has run. Java's draw
+(`ChatElement.addChatLine`) sets the say line of the object it draws on, so if the live player's line didn't change,
+the bubble went to another object, and the fix draws it on the live player with vanilla's markup and settings. When
+the line changed, Java drew on the right player, and the fix does nothing.
+
+Two cases need a copy of the cache, which the fix keeps by the same rules as Java, corrected by what the check sees:
+when the new text equals the live player's say line already, and when the line didn't change because you're out of
+the bubble's range (Java's draw sets nothing then). If the copy says Java holds the live player, an unchanged line
+means out of range, and nothing is redrawn.
 
 Chat mods that cancel vanilla's bubble in their own `OnAddMessage` handler (`message:setOverHeadSpeech(false)`) and
 draw their own need nothing: Java neither draws nor caches a cancelled bubble, and the fix skips it, whichever
@@ -36,9 +43,9 @@ handler runs first.
 
 Bubbles drawn with `player:Say(text)` hit the same bug: Java sends them through the say chat and its cache, but they
 aren't shown in chat, so `OnAddMessage` never fires. Chat mods such as RPChat draw every bubble this way. `SayHook.lua`
-wraps `IsoPlayer:Say` for Lua callers: it calls the original unchanged, then queues the bubble for the same check.
-Java calling `Say` itself (another player's sneeze or cough) doesn't pass through Lua, so those bubbles aren't
-repaired.
+wraps `IsoPlayer:Say` for Lua callers: it notes the live player's say line, calls the original unchanged, then
+queues the bubble for the same check. Java calling `Say` itself (another player's sneeze or cough) doesn't pass through
+Lua, so those bubbles aren't repaired, but the bubbles after them are checked as usual.
 
 ## For other mods
 
@@ -70,7 +77,7 @@ Bubbles your mod draws with `player:Say(text)` are repaired without any change t
 | `Core.lua` | Namespace, `enabled` flag, logging (`info` always; `log` only with `-debug`). `logRedraws()`: whether to log each repaired bubble (the player's "Log repaired bubbles" option, default off, or `-debug`). |
 | `Text.lua` | Port of `ChatUtility.parseStringForChatBubble` and `RangeBasedChat.selectFont`. |
 | `Bubbles.lua` | Vanilla say/shout bubble settings, live player lookup, `show()`. |
-| `StaleFix.lua` | Copy of the Java cache and the repair, a tick after `OnAddMessage` or `Say()`. |
+| `StaleFix.lua` | The repair, a tick after `OnAddMessage` or `Say()`: checks the live player's say line, with a copy of the Java cache for when the line can't tell. |
 | `SayHook.lua` | Wraps `IsoPlayer:Say` so bubbles drawn with `Say()` are repaired too. |
 | `Options.lua` | The Chat Bubble Fix page in Options > Mods, with the "Log repaired bubbles" tick box. Each player sets it for their own game; its English text is in `media/lua/shared/Translate/EN/UI.json`. |
 
