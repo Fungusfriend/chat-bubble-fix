@@ -20,7 +20,7 @@ How versions work:
 The full rules and release steps are in pz-tools'
 [PZ-NOTES.md](https://github.com/Fungusfriend/pz-tools/blob/main/docs/PZ-NOTES.md#house-rules-fungusfriend).
 
-## 1.1.3 (December 20, 2026)
+## 1.1.3 (December 21, 2026)
 
 v1.1.3 - Repairs more missing bubbles, and the logging option is now each player's own.
 
