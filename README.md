@@ -11,7 +11,7 @@ up (connecting).
 
 When your client gets no update about a remote player for 5 s (`GameClient.REMOTE_PLAYER_TIMEOUT`), it removes their
 `IsoPlayer` (`receivePlayerTimeout`) and builds a new one when they're back (`ConnectedPacket`). That happens when they
-teleport, go invisible or leave your area, or when your own client freezes or lags for over 5 s. Their lag doesn't
+teleport, go invisible, or leave your area, or when your own client freezes or lags for over 5 s. Their lag doesn't
 cause it: the server keeps sending a silent player's last state to the players near them. The cache still points
 to the removed object, so every later bubble goes to a chat element that's never drawn. Messages still show in the chat
 window. Reconnecting clears the cache, which is why relogging "fixes" it.
@@ -94,7 +94,7 @@ is a server-side test helper for the in-game cases: it isn't part of the mod and
 
 ## Contributing
 
-Bug reports, fixes and translations are welcome: see the shared
+Bug reports, fixes, and translations are welcome: see the shared
 [contributing guide](https://github.com/Fungusfriend/.github/blob/main/CONTRIBUTING.md).
 
 ## License

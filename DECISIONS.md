@@ -31,7 +31,7 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
-### Small, client-only and separate from the RP chat mod
+### Small, client-only, and separate from the RP chat mod
 
 - **Date:** Not recorded (2026-12-07 to 2026-12-08)
 - **Decision:** The fix is its own small, client-only mod. fungal-rp-chat requires it.
@@ -109,7 +109,7 @@ text, so an emoji or added word would break links to the entry.
   overhead speech another mod turned off (`setOverHeadSpeech(false)`). A chat mod that cancels vanilla's bubble and
   draws its own needs no flag or dependency. Fungal RP Chat no longer requires this mod or turns it off, so the
   "fungal-rp-chat requires it" part of
-  [Small, client-only and separate from the RP chat mod](#small-client-only-and-separate-from-the-rp-chat-mod) no
+  [Small, client-only, and separate from the RP chat mod](#small-client-only-and-separate-from-the-rp-chat-mod) no
   longer holds; the rest of that entry stands.
 - **Reason:** Keep the mods independent, and keep this mod compatible with other chat mods without them having to
   turn it off. Fungusfriend may also move it into Reishi Balm, which is simpler with nothing depending on it.
