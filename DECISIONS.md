@@ -228,3 +228,15 @@ text, so an emoji or added word would break links to the entry.
   replaced. Reproduced in game on 2026-12-24 (`TESTING.md` case 18).
 - **Rejected:** Including a workaround for RPChat's new-character bug in the same change. No reason recorded.
 - **By:** Fungusfriend, accepting Claude's proposal
+
+### A section per test case in TESTING.md
+
+- **Date:** 2026-12-24
+- **Decision:** Each in-game case in `TESTING.md` is its own section, with numbered steps, a **Pass** line, and the notes
+  from its past runs. A short index table links the cases and gives each one's last run, and the Results table keeps
+  only the build, date, case, and result. Case numbers and the wording of past notes are unchanged. Version 1.1.5
+  (PATCH), as the cases' steps are reworded.
+- **Reason:** The cases were table cells with long descriptions and no line breaks, which made them hard to read.
+- **Rejected:** Numbered lists as HTML inside the table cells: each case would still be one very long line in the file,
+  hard to edit and review, in a narrow column.
+- **By:** Fungusfriend, accepting Claude's proposal
