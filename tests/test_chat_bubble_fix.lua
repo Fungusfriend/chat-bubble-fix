@@ -421,6 +421,53 @@ local hal = mkPlayer("hal"); players.hal = hal; hal.allowConversation = false
 say(hal, "silent"); handlers.OnTick()
 eq("conversation off doesn't bind", ChatBubbleFix.StaleFix.getBound("hal"), nil)
 
+-- The live player's old bubble expires between Java's draw and the check (updateChatLines clears the say line, build
+-- 27379912). Java's draw always sets text, so a line gone to nil isn't a draw on the live player.
+local function sayAsOldExpires(p, text)
+    say(p, text)
+    p.sayLine = nil
+    handlers.OnTick()
+end
+init()
+local kai1 = mkPlayer("kai"); players.kai = kai1
+say(kai1, "one"); handlers.OnTick()
+local kai2 = mkPlayer("kai"); players.kai = kai2
+say(kai2, "two"); handlers.OnTick()           -- redrawn, so the live player shows a bubble
+before = #drawn
+sayAsOldExpires(kai2, "three")
+eq("old bubble expires: redraw", #drawn == before + 1 and drawn[#drawn].obj == kai2, true)
+eq("old bubble expires: live not taken for Java's object", ChatBubbleFix.StaleFix.getBound("kai") == kai1, true)
+say(kai2, "four"); handlers.OnTick()
+eq("bubble after the expiry: redraw", #drawn, before + 2)
+sayAsOldExpires(kai2, "four")
+eq("same text as the expired bubble: redraw", #drawn, before + 3)
+-- Vanilla say messages take the same path.
+before = #drawn
+handlers.OnAddMessage(msg("kai", "five"), 0); javaShow("kai", "five")
+kai2.sayLine = nil; handlers.OnTick()
+eq("old bubble expires, vanilla message: redraw", #drawn, before + 1)
+
+-- The copy has no entry: Java bound an object by itself (a cough), which was then replaced.
+init()
+players.lou = mkPlayer("lou"); javaShow("lou", "Cough!")
+local lou2 = mkPlayer("lou"); players.lou = lou2
+lou2.sayLine = "hi"
+before = #drawn
+sayAsOldExpires(lou2, "hi")
+eq("old bubble expires, unknown binding: redraw", #drawn, before + 1)
+eq("old bubble expires, unknown binding: another object",
+   ChatBubbleFix.StaleFix.getBound("lou") == ChatBubbleFix.StaleFix.OTHER, true)
+
+-- Java holds the live player, who is out of range when the old bubble expires: nothing to repair.
+init()
+local max = mkPlayer("max"); players.max = max
+say(max, "near"); handlers.OnTick()
+max.inRange = false
+before = #drawn
+sayAsOldExpires(max, "far")
+eq("old bubble expires, out of range: no redraw", #drawn, before)
+eq("old bubble expires, out of range: still live", ChatBubbleFix.StaleFix.getBound("max") == max, true)
+
 -- RPChat: cancels the vanilla say bubble, then draws its own with Say() on the live object.
 init()
 before = #drawn

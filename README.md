@@ -30,7 +30,8 @@ code draws the bubble; the fix notes the speaker's say line on the player object
 message, and checks it on the next tick, once every other `OnAddMessage` handler has run. Java's draw
 (`ChatElement.addChatLine`) sets the say line of the object it draws on, so if the live player's line didn't change,
 the bubble went to another object, and the fix draws it on the live player with vanilla's markup and settings. When
-the line changed, Java drew on the right player, and the fix does nothing.
+the line changed, Java drew on the right player, and the fix does nothing. A line that's gone isn't a draw: the
+player's previous bubble expired in between, so it counts as unchanged.
 
 Two cases need a copy of the cache, which the fix keeps by the same rules as Java, corrected by what the check sees:
 when the new text equals the live player's say line already, and when the line didn't change because you're out of

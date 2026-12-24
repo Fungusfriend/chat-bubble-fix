@@ -214,3 +214,17 @@ text, so an emoji or added word would break links to the entry.
   bubbles kept going missing on the author's server.
 - **Rejected:** Not recorded.
 - **By:** Fungusfriend
+
+### Don't take an expired bubble for Java's draw
+
+- **Date:** 2026-12-24
+- **Decision:** The say line check counts a change as Java's draw on the live player only when the line changed to new
+  text. A line that's gone (nil) means the player's previous bubble expired between the two readings, so it's handled
+  like an unchanged line: redrawn, unless the copy of the cache says Java holds the live player. Version 1.1.4 (PATCH,
+  a bug fix).
+- **Reason:** `ChatElement.addChatLine` always sets text, and `updateChatLines` clears it when the bubble expires (build
+  27379912). When that happened in the frame a new bubble arrived, the repair took the cleared line for a draw, marked
+  the live player as the one Java holds, and left that player's later bubbles unrepaired until their object was
+  replaced. Reproduced in game on 2026-12-24 (`TESTING.md` case 18).
+- **Rejected:** Including a workaround for RPChat's new-character bug in the same change. No reason recorded.
+- **By:** Fungusfriend, accepting Claude's proposal
