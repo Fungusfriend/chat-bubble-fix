@@ -18,7 +18,9 @@
 -- checks it on the next tick. Java draws with ChatElement.addChatLine, which sets the object's say line to the
 -- bubble's text (ChatUtility.parseStringForChatBubble, ported in Text.lua) when a local player is in range
 -- (checked against build 27379912). So:
---   - The live player's say line changed: Java drew on the live player. Nothing to do.
+--   - The live player's say line changed to new text: Java drew on the live player. Nothing to do.
+--   - It's gone (nil): the bubble the live player showed before expired after it was noted (ChatElement.updateChatLines
+--     runs between the two). A draw always sets text, so Java didn't draw there: the same as unchanged, below.
 --   - It didn't change: Java drew on another object (stale, or none), or the viewer is out of range. This draws the
 --     bubble on the live player; out of range, the game drops that draw the same way. When the copy below says Java
 --     holds the live player, the bubble was out of range, so it isn't redrawn (or logged).
@@ -139,12 +141,12 @@ local function check(p, after)
     local text = msg and msg:getText() or p.text
 
     if p.live == live then
-        if after ~= p.before then
+        if after ~= nil and after ~= p.before then
             bound[author] = live   -- Java drew on the live player
             return
         end
-        if p.before ~= ChatBubbleFix.Text.parseForBubble(text) then
-            -- Java didn't draw on the live player.
+        if after == nil or p.before ~= ChatBubbleFix.Text.parseForBubble(text) then
+            -- Java didn't draw on the live player. No say line: their old bubble expired in between.
             if cached == live then return end   -- out of range: Java holds the right player
             if cached == nil then bound[author] = OTHER end
             redraw(p, live, cached, text)
